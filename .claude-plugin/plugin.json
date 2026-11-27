@@ -1,7 +1,7 @@
 {
   "name": "pycharm-debugger",
-  "version": "0.1.17",
-  "description": "Record Python execution in PyCharm, explain saved steps, and get prompts for debugger tasks.",
+  "version": "0.1.18",
+  "description": "Debug Python in PyCharm with automatic DAP setup, record execution, and explain saved steps.",
   "author": {
     "name": "PyCharm Debugger MCP contributors"
   }

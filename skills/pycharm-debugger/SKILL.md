@@ -1,17 +1,17 @@
 ---
 name: pycharm-debugger
-description: Reuse or set up live Python DAP sessions, record and inspect local Python execution with PyCharm Debugger MCP, troubleshoot missing pydevd recordings, and turn Execution Lab bundles into full offline playback with evidence-linked plain-English explanations.
+description: Debug Python in PyCharm with automatic DAP checks and setup. Record and inspect local execution, troubleshoot missing pydevd recordings, and explain saved Execution Lab runs.
 ---
 
 # PyCharm Debugger
 
-Start with the artifact the user has. A saved Execution Lab bundle contains the observed run. Use it directly when the question concerns that run. When a new run or live pause is needed, use the open PyCharm project and its installed debugger tools. [Capture, setup and live inspection](references/pycharm.md)
+When the user asks to debug Python live, run the [DAP workflow](references/dap.md) automatically. “Debug orders.py” or “stop at orders.py:3 and inspect quantity” is enough. First read `debugger_status` and `debugger_configurations` for the open project. Reuse the matching session, wait for an attach in progress, or use the saved configuration. If setup is missing, check the runner and target environment, configure what is needed, and continue through the requested debugging action. The explicit `dap` action follows the same workflow.
+
+For a saved execution, use the supplied bundle. For a request to record a new run, capture argument provenance or use a specifically requested backend, follow the [capture and setup guide](references/pycharm.md).
 
 For a standalone invocation beginning with `help`, use the rest of the message as the question and answer using [debugger prompt help](references/help.md). With an empty question, offer its starting prompts. A help request only calls for guidance.
 
 When a standalone invocation starts with `record`, `replay`, `explain`, `setup` or `compare`, use the matching [action](references/actions.md) and pass the rest of the user’s message to it.
-
-For live DAP debugging, including `dap`, check for a matching running or paused session first. Use the [DAP workflow](references/dap.md) to reuse it, attach through saved settings or prepare a fresh target.
 
 ## Explain a recording
 

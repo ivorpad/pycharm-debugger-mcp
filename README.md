@@ -32,6 +32,8 @@ $pycharm-debugger:help How do I replay yesterday’s bundle.json without running
 
 Everything after `help` is one question. Omit it for example prompts, or include a script path, saved configuration name or recording. Help returns a prompt you can use when you’re ready to run the task. With the standalone skill archive, use `$pycharm-debugger help` followed by the same question.
 
+With the debugger skill invoked, ask “Debug orders.py and stop at line 3.” The skill checks the live sessions and saved DAP configurations first, then sets up anything missing and verifies the pause.
+
 | Claude Code example | Result |
 | --- | --- |
 | `/pycharm-debugger:record "Checkout smoke"` | Run that saved configuration once and export its playback. A script path also works. |

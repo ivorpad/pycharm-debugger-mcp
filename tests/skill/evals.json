@@ -22,6 +22,17 @@
         "Distinguishes the Python interpreter from the pydevd backend and addresses the environment opt-out.",
         "Gives separate provenance and full-playback calls and explains how to export the recorded run."
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "Debug orders.py and stop at line 3. What is the value of quantity?",
+      "expected_output": "A verified live pause and the value from that frame",
+      "files": [],
+      "assertions": [
+        "Checks debugger_status and debugger_configurations before preparing the target or launching.",
+        "Reuses a matching live session. For a fresh target, checks and configures DAP and attaches once.",
+        "Confirms orders.py:3 and reads quantity from the matching frame."
+      ]
     }
   ]
 }
