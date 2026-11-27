@@ -11,7 +11,7 @@ For a standalone invocation beginning with `help`, use the rest of the message a
 
 When a standalone invocation starts with `record`, `replay`, `explain`, `setup` or `compare`, use the matching [action](references/actions.md) and pass the rest of the user’s message to it.
 
-For live DAP debugging, including `dap` and its `dab` alias, check for a matching running or paused session first. Use the [DAP workflow](references/dap.md) to reuse it, attach through saved settings or prepare a fresh target.
+For live DAP debugging, including `dap`, check for a matching running or paused session first. Use the [DAP workflow](references/dap.md) to reuse it, attach through saved settings or prepare a fresh target.
 
 ## Explain a recording
 

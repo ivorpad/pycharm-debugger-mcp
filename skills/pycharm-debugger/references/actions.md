@@ -32,4 +32,4 @@ Lead with the difference that answers the question. Cite both IDs, and inspect i
 
 ## DAP
 
-For `dap` or `dab`, follow [live DAP setup and breakpoint verification](dap.md).
+For `dap`, follow [live DAP setup and breakpoint verification](dap.md).

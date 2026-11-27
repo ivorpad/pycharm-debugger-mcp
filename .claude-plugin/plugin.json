@@ -1,6 +1,6 @@
 {
   "name": "pycharm-debugger",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "description": "Record Python execution in PyCharm, explain saved steps, and get prompts for debugger tasks.",
   "author": {
     "name": "PyCharm Debugger MCP contributors"

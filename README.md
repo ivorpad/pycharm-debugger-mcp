@@ -38,7 +38,7 @@ Everything after `help` is one question. Omit it for example prompts, or include
 | `/pycharm-debugger:replay "reports/checkout run.json"` | Open the saved execution for stepping. |
 | `/pycharm-debugger:explain bundle.json Why did the retry succeed?` | Answer the question and add cited notes above the relevant source. |
 | `/pycharm-debugger:setup No recording for this run` | Check the IDE connection and recording setup. |
-| `/pycharm-debugger:dap orders.py stop at orders.py:3` | Reuse the matching DAP session or attach with its saved settings. For a fresh target, set up debugpy and verify the pause. `:dab` is an alias. |
+| `/pycharm-debugger:dap orders.py stop at orders.py:3` | Reuse the matching DAP session or attach with its saved settings. For a fresh target, set up debugpy and verify the pause. |
 | `/pycharm-debugger:compare bundle.json 195 251` | Compare the two saved events. You can append a question to focus the comparison. |
 
 In Codex, use the same commands with a leading `$`, for example `$pycharm-debugger:compare bundle.json 195 251`. With the standalone archive, put a space between the skill and the action, as in `$pycharm-debugger compare bundle.json 195 251`.

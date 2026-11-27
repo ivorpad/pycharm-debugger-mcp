@@ -1,6 +1,6 @@
 # Debug with DAP in PyCharm
 
-Use this workflow for a live Python DAP request, including `:dap` and `:dab`. Preserve the requested target, arguments, working directory and source mapping. Keep the same project path on every MCP call. For a missing connection, follow the [MCP connection guide](pycharm.md).
+Use this workflow for a live Python DAP request, including `:dap`. Preserve the requested target, arguments, working directory and source mapping. Keep the same project path on every MCP call. For a missing connection, follow the [MCP connection guide](pycharm.md).
 
 ## Find the target before changing anything
 
