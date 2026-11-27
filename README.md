@@ -38,7 +38,7 @@ Everything after `help` is one question. Omit it for example prompts, or include
 | `/pycharm-debugger:replay "reports/checkout run.json"` | Open the saved execution for stepping. |
 | `/pycharm-debugger:explain bundle.json Why did the retry succeed?` | Answer the question and add cited notes above the relevant source. |
 | `/pycharm-debugger:setup No recording for this run` | Check the IDE connection and recording setup. |
-| `/pycharm-debugger:dap orders.py stop at orders.py:3` | Detect the project Python, prepare debugpy, attach and verify the paused source line. `:dab` is an alias. |
+| `/pycharm-debugger:dap orders.py stop at orders.py:3` | Reuse the matching DAP session or attach with its saved settings. For a fresh target, set up debugpy and verify the pause. `:dab` is an alias. |
 | `/pycharm-debugger:compare bundle.json 195 251` | Compare the two saved events. You can append a question to focus the comparison. |
 
 In Codex, use the same commands with a leading `$`, for example `$pycharm-debugger:compare bundle.json 195 251`. With the standalone archive, put a space between the skill and the action, as in `$pycharm-debugger compare bundle.json 195 251`.
@@ -67,7 +67,7 @@ Rendering uses Python 3 and Node.js. The first build fetches the pinned Handleba
 src/main/java/local/pycharmdebugger/DebuggerToolsProvider.java   debugger tools
 src/main/resources/META-INF/plugin.xml                           plugin descriptor
 build.gradle.kts  settings.gradle.kts  gradle/  gradlew          Gradle build
-dist/pycharm-debugger-mcp-0.1.12.zip                              installable plugin
+dist/pycharm-debugger-mcp-0.1.13.zip                              installable plugin
 ```
 
 Tool and parameter descriptions are in English. Code comments and error messages are still in Spanish.
@@ -87,7 +87,7 @@ The build writes the installable ZIP to `dist/`. To compile against a local PyCh
 
 ## Install
 
-Open **Settings → Plugins → ⚙ → Install Plugin from Disk…** and select [pycharm-debugger-mcp-0.1.12.zip](dist/pycharm-debugger-mcp-0.1.12.zip). Enable the bundled MCP Server and restart PyCharm if prompted.
+Open **Settings → Plugins → ⚙ → Install Plugin from Disk…** and select [pycharm-debugger-mcp-0.1.13.zip](dist/pycharm-debugger-mcp-0.1.13.zip). Enable the bundled MCP Server and restart PyCharm if prompted.
 
 Search Settings for **MCP Server**, enable the server and copy its endpoint into your MCP client. Confirm the catalog lists `debugger_playback`. The [capture guide](skills/pycharm-debugger/references/pycharm.md) covers checking the endpoint with mcporter and assigning the project interpreter.
 

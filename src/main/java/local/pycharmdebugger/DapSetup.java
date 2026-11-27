@@ -19,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 import static local.pycharmdebugger.DebuggerToolsProvider.*;
 
 final class DapSetup {
-    private static final String TYPE = "PythonDapAttachConfiguration";
+    static final String TYPE = "PythonDapAttachConfiguration";
     private static final PluginId PLUGIN = PluginId.getId("intellij.python.dap.plugin");
     private static final String TOOL = "debugger_setup";
 
@@ -29,6 +29,21 @@ final class DapSetup {
         if (!(value instanceof JsonPrimitive flag) || flag.isString() || !Set.of("true", "false").contains(flag.getContent()))
             throw new IllegalArgumentException(key + " must be a boolean.");
         return Boolean.parseBoolean(flag.getContent());
+    }
+
+    // The DAP runner is optional. Read its public settings only for a DAP configuration.
+    static JsonObject endpoint(RunnerAndConfigurationSettings settings) {
+        var config = settings.getConfiguration();
+        var cls = config.getClass();
+        try {
+            String address = (String) cls.getMethod("getRemoteAddress").invoke(config);
+            var mappings = (PathMappingSettings) cls.getMethod("getPathMappingSettings").invoke(config);
+            var roots = mappings.getPathMappings().stream()
+                    .map(m -> object("localRoot", m.getLocalRoot(), "remoteRoot", m.getRemoteRoot())).toList();
+            return object("address", address, "sourceMappings", roots);
+        } catch (ReflectiveOperationException e) {
+            return object("error", "Cannot read the endpoint from this DAP runner version.");
+        }
     }
 
     static void setup(Project project, JsonObject args, CompletableFuture<JsonObject> out) {

@@ -1,6 +1,6 @@
 # PyCharm recording and inspection
 
-For live tools, install the included [Debugger MCP 0.1.12 plugin ZIP](../assets/pycharm-debugger-mcp-0.1.12.zip) using **Settings → Plugins → Install Plugin from Disk**. Enable the bundled MCP Server in PyCharm and connect the MCP client to that IDE. This extension targets the PyCharm 2026.2.2 and 2026.3.0.1 debugger tool interfaces. Check the connected tool catalog for the operations actually available.
+For live tools, install the included [Debugger MCP 0.1.13 plugin ZIP](../assets/pycharm-debugger-mcp-0.1.13.zip) using **Settings → Plugins → Install Plugin from Disk**. Enable the bundled MCP Server in PyCharm and connect the MCP client to that IDE. This extension targets the PyCharm 2026.2.2 and 2026.3.0.1 debugger tool interfaces. Check the connected tool catalog for the operations actually available.
 
 In Settings, search for **MCP Server**, enable it and copy the endpoint shown by this PyCharm instance into your MCP client. For a local HTTP endpoint, you can check the catalog with `mcporter list --http-url "$PYCHARM_MCP_URL" --allow-http --schema` after setting `PYCHARM_MCP_URL` to that URL. Look for `debugger_playback`.
 
@@ -22,7 +22,7 @@ Keep the returned run ID. If a read says `pending`, inspect `debugger_status` an
 
 ## Live pauses and missing recordings
 
-Use `debugger_setup {}` to discover local targets, `debugger_configurations` to check existing configurations, and `debugger_status` and `debugger_stack` to inspect a pause. Use the connected tool’s schema for stepping, watches or evaluation. Those actions affect the live session. Stepping through an exported recording reads saved events.
+For a live DAP request, start with the [session and configuration checks](dap.md). Use `debugger_setup {}` to discover local targets, `debugger_configurations` to check existing configurations, and `debugger_status` and `debugger_stack` to inspect a pause. Use the connected tool’s schema for stepping, watches or evaluation. Those actions affect the live session. Stepping through an exported recording reads saved events.
 
 **“No recording for this run” in Argument Origin** refers to a separate capture mode. If the user wants argument provenance, enable the Argument Origin plugin (0.4.5 or later) and use `debugger_setup` with `{"mode":"record","filePath":"main.py"}` for a fresh local Debug launch. In the Argument Origin pane, **Check recording setup** diagnoses the selected configuration and **Restart with recording** applies the fixes to a launch copy. For an ordinary Debug configuration, clear an explicit `ARG_ORIGIN_RECORD=0` in **Run → Edit Configurations → Environment variables** for that configuration. Select the supported interpreter and pydevd backend as above. A Python Debug Server attach or DAP session does not produce this local provenance recording.
 

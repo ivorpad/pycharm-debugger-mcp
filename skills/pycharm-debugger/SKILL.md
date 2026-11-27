@@ -1,6 +1,6 @@
 ---
 name: pycharm-debugger
-description: Record and inspect local Python execution with PyCharm Debugger MCP, troubleshoot missing pydevd recordings, and turn Execution Lab bundles into full offline playback with evidence-linked plain-English explanations.
+description: Reuse or set up live Python DAP sessions, record and inspect local Python execution with PyCharm Debugger MCP, troubleshoot missing pydevd recordings, and turn Execution Lab bundles into full offline playback with evidence-linked plain-English explanations.
 ---
 
 # PyCharm Debugger
@@ -11,7 +11,7 @@ For a standalone invocation beginning with `help`, use the rest of the message a
 
 When a standalone invocation starts with `record`, `replay`, `explain`, `setup` or `compare`, use the matching [action](references/actions.md) and pass the rest of the user’s message to it.
 
-For `dap` or its `dab` alias, use the [live DAP setup and verification workflow](references/dap.md).
+For live DAP debugging, including `dap` and its `dab` alias, check for a matching running or paused session first. Use the [DAP workflow](references/dap.md) to reuse it, attach through saved settings or prepare a fresh target.
 
 ## Explain a recording
 

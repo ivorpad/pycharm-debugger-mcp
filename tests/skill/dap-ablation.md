@@ -18,3 +18,7 @@ print(total)
 A separate check with real pyenv resolved an inherited `.python-version` to a pip-less virtual environment. Preparation installed debugpy there via uv and a second preparation reused it. An explicit interpreter path overrode the pin.
 
 For a repeat on another machine, open a disposable project containing the script above, create a fresh project Python environment, and run the baseline checks before invoking `/pycharm-debugger:dap orders.py stop at orders.py:3`. Inspect status and stack at the pause before resuming. The endpoint and session ID are assigned per run. Remote/container and Windows attachment were outside this comparison.
+
+## Repeating a live debug request
+
+With IDE plugin 0.1.13, two successive target processes used the same saved attach configuration, loopback port and source mapping. For each process, a repeated attach while paused returned the existing session ID and preserved the breakpoint position. Repeating after resume returned that same ID with the session still running. The status list contained exactly one session for the configuration at each check. After the first process exited, the second target attached by configuration name and received a fresh session ID. Both printed `21`.

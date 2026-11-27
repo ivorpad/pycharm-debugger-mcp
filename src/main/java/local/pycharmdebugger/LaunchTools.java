@@ -55,7 +55,7 @@ final class LaunchTools {
     private static final Key<Map<String, CompletableFuture<JsonObject>>> LAUNCHES = Key.create("pycharmdebugger.launches");
 
     static McpTool configurationsTool() {
-        return tool("debugger_configurations", "Lists saved configurations, Debug runner availability, pydevd server settings and the last MCP launch outcome.", "", Set.of(), true,
+        return tool("debugger_configurations", "Lists saved configurations, Debug runner availability, saved DAP endpoints and mappings, pydevd server settings and the last MCP launch outcome.", "", Set.of(), true,
                 (c, out) -> {
                     var rows = RunManager.getInstance(c.project()).getAllSettings().stream()
                             .map(s -> describe(c.project(), s)).toList();
@@ -152,7 +152,8 @@ final class LaunchTools {
             server = object("backend", "pydevd", "host", JDOMExternalizerUtil.readField(xml, "HOST"),
                     "port", Integer.valueOf(JDOMExternalizerUtil.readField(xml, "PORT")), "sourceMappings", roots);
         }
-        return object("configurationName", settings.getName(), "typeId", settings.getType().getId(),
+        var dap = DapSetup.TYPE.equals(settings.getType().getId()) ? DapSetup.endpoint(settings) : null;
+        return object("configurationName", settings.getName(), "typeId", settings.getType().getId(), "dap", dap,
                 "canDebug", ProgramRunner.getRunner("Debug", settings.getConfiguration()) != null,
                 "server", server, "lastLaunch", last == null ? null : last.getNow(object("outcome", "starting")));
     }
