@@ -6,9 +6,9 @@ It drives the same `XDebugSession` the UI drives. Breakpoints appear in the gutt
 in the Watches panel, and a step taken over MCP moves the editor the same way clicking Step Over
 does. There is no separate debug adapter and no desktop automation.
 
-## Ask for a debugger prompt
+## Agent commands
 
-Install the agent plugin once to use its namespaced help command. In **Claude Code**:
+Install the agent plugin once to use its debugger commands. In **Claude Code**:
 
 ```text
 /plugin marketplace add ivorpad/pycharm-debugger-mcp
@@ -31,6 +31,16 @@ $pycharm-debugger:help How do I replay yesterday’s bundle.json without running
 ```
 
 Everything after `help` is one question. Omit it for example prompts, or include a script path, saved configuration name or recording. Help returns a prompt you can use when you’re ready to run the task. With the standalone skill archive, use `$pycharm-debugger help` followed by the same question.
+
+| Claude Code example | Result |
+| --- | --- |
+| `/pycharm-debugger:record "Checkout smoke"` | Run that saved configuration once and export its playback. A script path also works. |
+| `/pycharm-debugger:replay "reports/checkout run.json"` | Open the saved execution for stepping. |
+| `/pycharm-debugger:explain bundle.json Why did the retry succeed?` | Answer the question and add cited notes above the relevant source. |
+| `/pycharm-debugger:setup No recording for this run` | Check the IDE connection and recording setup. |
+| `/pycharm-debugger:compare bundle.json 195 251` | Compare the two saved events. You can append a question to focus the comparison. |
+
+In Codex, use the same commands with a leading `$`, for example `$pycharm-debugger:compare bundle.json 195 251`. With the standalone archive, put a space between the skill and the action, as in `$pycharm-debugger compare bundle.json 195 251`.
 
 ## Distributable agent skill
 
