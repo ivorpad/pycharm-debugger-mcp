@@ -1,0 +1,27 @@
+{
+  "skill_name": "pycharm-debugger",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Given the evidence-only recording, write structured notes.json for payment retry event 251. Explain it to a novice and cite the saved payment and return.",
+      "expected_output": "Reusable annotation batch",
+      "files": [
+        "tests/skill/payment-retry.json"
+      ],
+      "assertions": [
+        "The structured batch merges into this recording with the shipped tool.",
+        "The answer links the first saved receipt and the retry return."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "My other Mac says No recording for this run in Argument Origin. Which PyCharm settings do I pick, and how can I record the full script with MCP?",
+      "expected_output": "Local setup and capture instructions",
+      "files": [],
+      "assertions": [
+        "Distinguishes the Python interpreter from the pydevd backend and addresses the environment opt-out.",
+        "Gives separate provenance and full-playback calls and explains how to export the recorded run."
+      ]
+    }
+  ]
+}

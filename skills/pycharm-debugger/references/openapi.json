@@ -1,0 +1,49 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PyCharm Playback Explanations",
+    "version": "1.0.0",
+    "description": "Local file contract for explanations generated from a saved Execution Lab recording. The canonical structured output schema is components.schemas.ExplanationSet. This document describes data exchanged with scripts/annotate.py."
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "ExplanationSet": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["runId", "annotations"],
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "Copy run.id exactly from the recording being explained."
+          },
+          "annotations": {
+            "type": "array",
+            "description": "One explanation per selected event. An empty list leaves existing explanations unchanged.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["eventId", "text", "evidenceIds"],
+              "properties": {
+                "eventId": {
+                  "type": "string",
+                  "description": "Exact event ID from this recording. This selects where the prose is displayed."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Plain-English explanation grounded in the cited events and captured source. Describe the observed execution phase accurately. The viewer displays this as escaped text."
+                },
+                "evidenceIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {"type": "string"},
+                  "description": "Existing event IDs supporting the explanation. Include the selected event when it supports the claim, and cite later observations for outcomes that occur later."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -6,6 +6,18 @@ It drives the same `XDebugSession` the UI drives. Breakpoints appear in the gutt
 in the Watches panel, and a step taken over MCP moves the editor the same way clicking Step Over
 does. There is no separate debug adapter and no desktop automation.
 
+## Distributable agent skill
+
+Download [pycharm-debugger.skill](dist/pycharm-debugger.skill) or copy the [skill directory](skills/pycharm-debugger) into your agent’s skills folder. The archive is a ZIP containing the same directory. It includes the PyCharm plugin ZIP, full playback viewer template, OpenAPI explanation schema, and scripts to annotate and render a recording. Open the plugin ZIP through PyCharm’s **Install Plugin from Disk** when you need live debugging.
+
+To rebuild the archive from a checkout, run `python3 scripts/package_skill.py`. To try the renderer with recorded data, run:
+
+```sh
+python3 skills/pycharm-debugger/scripts/render.py tests/skill/payment-retry.json payment-retry.html
+```
+
+Rendering uses Python 3 and Node.js. The first build fetches the pinned Handlebars browser library from its CDN and verifies its SHA-256. The resulting HTML opens offline.
+
 ## Requirements
 
 - PyCharm with the bundled debugger and MCP APIs. The extension handles the tool descriptor formats in 2026.2.2 and 2026.3.0.1.

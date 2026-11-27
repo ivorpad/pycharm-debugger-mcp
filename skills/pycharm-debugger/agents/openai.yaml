@@ -1,0 +1,3 @@
+interface:
+  display_name: "PyCharm Debugger"
+  short_description: "Record Python execution and explain observed steps"

@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Handlebars licence
+Copyright (C) 2011-2019 by Yehuda Katz
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Execution Lab · Recorded Python</title>
+<style>/* Shared sizes for the offline report. Controls and source keep their size as panels reflow. */
+:root {
+  --type-meta: .75rem;
+  --type-ui: .875rem;
+  --type-code: .875rem;
+  --type-prose: 1rem;
+  --type-heading: 1rem;
+  --type-event-title: 1.25rem;
+  --type-run-title: 1.375rem;
+  --type-title: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+}
+:root{--paper:#f3f3eb;--surface:#fcfcf6;--ink:#20372f;--muted:#52665a;--line:#d9dfd2;--teal:#1e6a54;--teal-soft:#e0eee3;--amber:#8a5c16;--amber-soft:#fbefd6;--red:#a34e3f;--red-soft:#f9e9e1;--code:#172e26;--code-ink:#dbe9df;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--radius:11px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:var(--type-ui)/1.5 var(--sans)}button,select,input{font:inherit}button,summary{cursor:pointer}button{color:inherit}button:disabled{cursor:default;opacity:.4}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c3934e;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}code,.mono{font-family:var(--mono)}.app{max-width:1780px;margin:0 auto;padding:27px 30px 22px}.topbar{display:flex;justify-content:space-between;gap:20px;align-items:center}.brand{display:flex;gap:12px;align-items:center}.brand-icon{display:grid;place-items:center;width:42px;height:42px;background:var(--teal);color:white;border-radius:11px;font:var(--type-title) var(--mono)}.eyebrow{font-size:var(--type-meta);text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--muted)}h1{font-size:var(--type-title);font-weight:600;letter-spacing:-.025em;line-height:1.2;margin-top:2px}.top-actions{display:flex;gap:10px;align-items:center}.badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:30px;font-size:var(--type-meta);font-weight:700;background:var(--teal-soft);color:var(--teal)}.badge.neutral{background:#e9ede2;color:#5a6a5f}.badge.caution{background:var(--amber-soft);color:var(--amber)}.badge.error{background:var(--red-soft);color:var(--red)}.button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;background:var(--teal);border:1px solid var(--teal);color:white;border-radius:7px;font-size:var(--type-ui);font-weight:600;text-decoration:none;white-space:nowrap}.button.secondary{background:var(--surface);border-color:var(--line);color:var(--ink)}.button.quiet{background:transparent;border-color:transparent;color:var(--muted);font-weight:500}.button:hover:not(:disabled){filter:brightness(.97)}.button.icon{width:33px;height:33px;padding:0;font-size:var(--type-heading);background:var(--surface);color:var(--ink);border-color:var(--line)}.text-button{background:none;border:0;color:var(--teal);font-size:var(--type-ui);text-decoration:underline;text-underline-offset:3px;padding:0}.run-picker{display:flex;align-items:center;gap:12px;margin-top:27px;padding:13px 15px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}.picker-label{font-size:var(--type-ui);font-weight:600;color:var(--muted);white-space:nowrap}select{border:1px solid var(--line);border-radius:6px;background:#f7f8f0;color:var(--ink);font-size:var(--type-ui);padding:7px 30px 7px 9px;max-width:100%}.run-picker select{min-width:220px;max-width:440px;flex:1}.upload-label{cursor:pointer}.upload-label input{position:absolute;width:1px;height:1px;opacity:0}.schema-badge{margin-left:auto;font:var(--type-meta) var(--mono);color:var(--muted);white-space:nowrap}.error-banner{margin-top:14px;background:var(--red-soft);border:1px solid #d4a393;border-radius:8px;padding:13px 15px;white-space:pre-wrap;color:var(--red);font-size:var(--type-prose);overflow-wrap:anywhere}.run-intro{display:flex;justify-content:space-between;align-items:center;gap:25px;padding:23px 0 13px}.run-intro h2{font-size:var(--type-run-title);font-weight:600;letter-spacing:-.025em}.run-intro p{font-size:var(--type-prose);color:var(--muted);margin-top:5px;max-width:65ch}.run-stats{display:flex;gap:20px;text-align:right;flex-shrink:0}.run-stat strong{display:block;font-size:var(--type-run-title);font-weight:600;line-height:1.2}.run-stat span{font-size:var(--type-meta);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.notice{font-size:var(--type-ui);color:var(--muted);padding:0 0 17px}.notice strong{color:var(--teal);font-weight:600}.playback-toolbar{display:flex;gap:12px;align-items:center;margin:0 0 16px}.segmented{display:inline-flex;gap:2px;padding:3px;background:#e7ebdf;border:1px solid var(--line);border-radius:7px;flex-shrink:0}.segmented button{border:0;border-radius:4px;padding:5px 10px;color:var(--muted);font-size:var(--type-ui);background:transparent;white-space:nowrap}.segmented button[aria-pressed=true]{background:var(--surface);color:var(--teal);box-shadow:0 1px 3px #172e261a;font-weight:600}.segmented.small{padding:2px}.segmented.small button{font-size:var(--type-ui);padding:4px 6px}.transport{display:flex;gap:6px}#eventSlider{flex:1;min-width:70px;accent-color:var(--teal);cursor:pointer}.transport-position{min-width:79px;font:var(--type-meta) var(--mono);color:var(--muted);white-space:nowrap}.lane-label{font-size:var(--type-meta);color:var(--muted)}#laneSelect{max-width:240px;font-size:var(--type-ui)}.workspace{display:grid;grid-template-columns:238px minmax(390px,1fr) 302px;gap:16px;align-items:start}.left-column,.center-column,.right-column{min-width:0}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.panel-title{padding:15px 14px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}.panel-title h3{font-size:var(--type-heading);font-weight:700}.panel-title>span{font-size:var(--type-meta);color:var(--muted)}.chapter-list{display:flex;flex-direction:column;padding:0 9px;gap:4px}.chapter-button{text-align:left;border:1px solid transparent;background:transparent;padding:8px 9px;font-size:var(--type-ui);border-radius:6px}.chapter-button.active{background:var(--teal-soft);border-color:#bdd3be;color:var(--teal)}.chapter-description{display:block;font-size:var(--type-meta);color:var(--muted);margin-top:2px}.event-list{max-height:660px;min-height:230px;overflow:auto;padding:4px 7px 9px}.event-row{display:flex;gap:9px;align-items:flex-start;border:0;border-left:2px solid transparent;width:100%;background:transparent;padding:10px 8px;text-align:left;border-radius:4px;margin:2px 0}.event-row:hover{background:#f0f3e9}.event-row.selected{background:var(--teal-soft);border-left-color:var(--teal)}.event-row.caution .event-kind{color:var(--amber)}.event-row-body{display:block;min-width:0;flex:1}.event-row-top{display:flex;justify-content:space-between;gap:5px;align-items:center}.event-kind{font-size:var(--type-meta);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}.event-number{font-size:var(--type-meta);color:var(--muted)}.event-row-title{display:block;font-size:var(--type-ui);font-weight:600;margin-top:4px;line-height:1.45;overflow-wrap:anywhere}.event-location{display:block;font:var(--type-meta)/1.6 var(--mono);color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.event-context-small{font-size:var(--type-meta);color:var(--muted);display:block;margin-top:3px}.event-marker{height:7px;width:7px;margin-top:4px;border:1px solid #829b8a;border-radius:50%;flex-shrink:0}.event-marker.snapshot{background:#8da991}.event-marker.gap{border-radius:1px;background:#c99448;border-color:#c99448}.event-marker.finished{background:var(--teal)}.event-marker.output{border-color:#95a6ba;background:#95a6ba}.reading-tip{font-size:var(--type-prose);margin:15px 10px;color:var(--muted)}.reading-tip strong{color:var(--ink);font-weight:600}.reading-tip p{margin-top:4px;line-height:1.6}.source-panel{background:var(--code);border:1px solid var(--code);border-radius:var(--radius);overflow:hidden;color:var(--code-ink)}.source-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;min-height:44px;border-bottom:1px solid #ffffff15}.source-tabs{display:flex;overflow:auto;min-width:0;gap:4px}.source-tab{border:0;border-bottom:2px solid transparent;background:transparent;color:#9caf9f;padding:12px 8px;font:var(--type-meta) var(--mono);white-space:nowrap}.source-tab.active{color:white;border-bottom-color:#9bceb5}.source-label{font-size:var(--type-meta);color:#8da796;white-space:nowrap}.source-viewport{height:410px;overflow:auto;padding:12px 0 16px;scrollbar-color:#4d6b5a var(--code)}.source-line{display:flex;min-width:max-content;min-height:25px;white-space:pre;font:var(--type-code)/1.75 var(--mono);padding-right:18px;align-items:stretch}.line-number{display:inline-block;position:sticky;left:0;min-width:48px;width:48px;padding:0 13px 0 0;text-align:right;background:var(--code);border:0;color:#8da796;user-select:none;font:inherit;flex-shrink:0}.line-number:hover{color:#ceded0}.source-text{padding-left:3px}.source-line.visited .line-number{color:#9aaf9f}.source-line.current{background:#2c4a3b;box-shadow:inset 3px 0 #a3d3b9}.source-line.current .line-number{background:#2c4a3b;color:#c6ead4}.source-line.current .source-text{color:white}.source-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:37px;padding:9px 13px;border-top:1px solid #ffffff15;font:var(--type-meta) var(--mono);color:#9fb5a6}.source-footer span{overflow-wrap:anywhere}.source-unavailable{padding:12px 15px;background:#593f242e;color:#e0c28f;font-size:var(--type-ui)}.effect-panel{margin-top:13px;padding:17px}.effect-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}.effect-location{font-size:var(--type-meta);color:var(--teal);overflow-wrap:anywhere}.effect-panel h3{font-size:var(--type-event-title);font-weight:600;letter-spacing:-.025em;line-height:1.4;overflow-wrap:anywhere}.effect-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.chip{font:var(--type-meta) var(--mono);color:var(--muted);background:#edf0e5;border-radius:4px;padding:4px 6px}.event-code{margin:12px 0 0;background:#eff2e7;border:1px solid var(--line);border-radius:7px;padding:11px;font:var(--type-code)/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.event-message{margin-top:11px;font-size:var(--type-prose);color:var(--muted);line-height:1.65}.caution-text{color:var(--amber)}.returned-value{margin-top:12px;display:flex;flex-direction:column;gap:5px;background:#eaf3e7;padding:10px;border-radius:7px}.returned-value code{font-size:var(--type-code);overflow-wrap:anywhere}.effect-tabs{display:flex;gap:17px;border-bottom:1px solid var(--line);margin-top:15px;margin-bottom:12px}.effect-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 0;font-size:var(--type-ui);color:var(--muted)}.effect-tabs button.active{border-bottom-color:var(--teal);color:var(--teal);font-weight:600}.observation-note{padding:8px 10px;background:#f3f1e5;color:var(--muted);border-radius:5px;font-size:var(--type-prose);line-height:1.6;margin-bottom:8px}.change-row{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-bottom:1px solid #e6eadf}.change-row:last-child{border:0}.change-name{font-size:var(--type-ui);overflow-wrap:anywhere}.change-class{display:block;font-size:var(--type-meta);color:var(--muted);margin-top:4px}.change-values{font:var(--type-code)/1.7 var(--mono);text-align:right;max-width:65%;overflow-wrap:anywhere;display:flex;gap:7px;align-items:flex-start}.old-value{color:#56685b}.new-value{color:var(--teal);font-weight:600}.change-arrow{color:var(--muted)}.empty{font-size:var(--type-prose);color:var(--muted);line-height:1.65;padding:10px 0}.empty.padded{padding:5px 14px 14px}.annotation{padding:10px 0;border-bottom:1px solid var(--line)}.annotation:last-child{border:0}.annotation p{font-size:var(--type-prose);line-height:1.65}.evidence-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.evidence-button{border:1px solid #c0d4bc;border-radius:4px;background:#eef5e9;color:var(--teal);font:var(--type-ui) var(--mono);padding:5px 7px}.raw-evidence{max-height:340px;overflow:auto;background:#edf0e6;border-radius:7px;font:var(--type-code)/1.6 var(--mono);padding:11px;white-space:pre-wrap;overflow-wrap:anywhere}.raw-note{font-size:var(--type-meta);line-height:1.6;color:var(--muted);margin-bottom:9px}.history-panel,.output-panel{margin-top:12px}.history-panel details>summary,.output-panel details>summary{padding:13px 15px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:var(--type-heading);font-weight:600;list-style:none}.history-panel details>summary:before,.output-panel details>summary:before{content:'▸';font-size:var(--type-meta);color:var(--muted)}.history-panel details[open]>summary:before,.output-panel details[open]>summary:before{content:'▾'}.history-panel details>summary span:first-of-type,.output-panel details>summary span:first-of-type{flex:1}.history-panel details>summary span:last-child,.output-panel details>summary span:last-child{font:var(--type-meta) var(--mono);color:var(--muted)}.history-panel #lineHistory{padding:0 13px 12px}.history-heading{display:flex;justify-content:space-between;gap:8px;font-size:var(--type-ui);margin-bottom:8px;overflow-wrap:anywhere}.history-note{font-size:var(--type-meta);color:var(--muted);margin-bottom:8px;line-height:1.5}.history-entries{max-height:250px;overflow:auto}.history-entry{display:block;width:100%;padding:8px;border:0;border-left:2px solid transparent;text-align:left;border-radius:3px;background:transparent;color:var(--ink);margin:2px 0}.history-entry:hover{background:#edf2e4}.history-entry.selected{border-left-color:var(--teal);background:var(--teal-soft)}.history-entry.future{opacity:.6}.history-entry-top{display:flex;justify-content:space-between;gap:8px;font-size:var(--type-meta);color:var(--muted)}.history-entry-value{display:block;font-size:var(--type-ui);overflow-wrap:anywhere;margin-top:4px}.history-context{display:block;font-size:var(--type-meta);color:var(--muted);margin-top:4px}.output-chunk{border-top:1px solid var(--line);padding:10px 14px}.output-chunk .output-meta{font:var(--type-meta) var(--mono);color:var(--muted);display:flex;justify-content:space-between}.output-chunk pre{font:var(--type-code)/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0}.output-chunk.future{opacity:.45}.right-column{display:flex;flex-direction:column;gap:13px}.state-boundary{font:var(--type-meta)/1.6 var(--mono);color:var(--muted);padding:0 14px 10px;overflow-wrap:anywhere}.value-row{display:block;width:calc(100% - 20px);text-align:left;margin:0 10px 7px;border:1px solid var(--line);background:#f8faf1;border-radius:7px;padding:9px 10px}.value-row:hover{border-color:#96b69d}.value-row.selected{border-color:#84af95;background:var(--teal-soft)}.value-top{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}.value-name{font-size:var(--type-code);overflow-wrap:anywhere}.value-type{font:var(--type-meta) var(--mono);color:var(--muted);max-width:45%;overflow-wrap:anywhere}.value-text{display:block;margin-top:5px;color:var(--ink);font-size:var(--type-code);line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;max-height:115px;overflow:auto}.value-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.value-tags:empty{margin:0}.tag{font-size:var(--type-meta);padding:2px 5px;background:#e8eddf;border-radius:3px;color:var(--muted)}.tag.warning{background:var(--amber-soft);color:var(--amber)}.panel-footnote{font-size:var(--type-meta);color:var(--muted);padding:4px 14px 13px;line-height:1.5}.value-history{border-top:1px solid var(--line);padding:12px;background:#f4f7ec}.context-identities{padding:0 14px 11px;display:flex;flex-direction:column;gap:4px}.context-identities>div{display:flex;justify-content:space-between;gap:10px;font-size:var(--type-meta)}.context-identities span{color:var(--muted)}.context-identities code{font-size:var(--type-meta);text-align:right;overflow-wrap:anywhere}.stack-frames{padding:0 11px 11px;display:flex;flex-direction:column;gap:6px}.stack-frame{display:flex;gap:8px;border:1px solid var(--line);border-radius:6px;padding:8px;background:#f8faf1}.stack-frame:first-child{background:#eaf2e5;border-color:#c1d4bd}.stack-depth{font:var(--type-meta) var(--mono);color:var(--muted);margin-top:1px}.stack-frame>div{min-width:0}.stack-frame strong{display:block;font-size:var(--type-ui);font-weight:600;overflow-wrap:anywhere}.stack-source{font-size:var(--type-meta);display:block;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.stack-identity{font-size:var(--type-meta);color:var(--muted);display:block;margin-top:4px;overflow-wrap:anywhere}.inline-warning{font-size:var(--type-meta);line-height:1.6;color:var(--amber);background:var(--amber-soft);border-radius:5px;padding:8px;margin:0 11px 10px}.object-panel #objectView{padding:0 12px 13px}.object-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}.object-summary{border:1px solid var(--line);border-radius:6px;background:#f8faf1;padding:8px;text-align:left;font-size:var(--type-ui)}.object-summary:hover{border-color:#92b49b}.object-summary strong{font-weight:600;color:var(--teal)}.object-type{margin-left:7px;color:var(--muted)}.object-size,.object-aliases{display:block;font-size:var(--type-meta);margin-top:4px;color:var(--muted);overflow-wrap:anywhere}.object-back{margin-bottom:9px}.object-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--type-heading)}.object-heading strong{color:var(--teal)}.object-heading span{font-size:var(--type-meta);color:var(--muted)}.object-metadata{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;margin-bottom:10px}.alias-list{padding:8px;background:#edf3e7;border-radius:5px;margin-bottom:9px}.alias-list .eyebrow{font-size:var(--type-meta);display:block;margin-bottom:5px}.alias-list code{display:block;font-size:var(--type-code);line-height:1.65;overflow-wrap:anywhere}.object-entries{max-height:320px;overflow:auto}.object-entry{display:flex;justify-content:space-between;gap:9px;border-bottom:1px solid #e3e8dc;padding:7px 0;align-items:flex-start}.object-entry:last-child{border:0}.object-key{font-size:var(--type-code);color:var(--muted);max-width:45%;overflow-wrap:anywhere}.object-value{font-size:var(--type-code);max-width:65%;text-align:right;overflow-wrap:anywhere}.object-link{background:#e8f1e3;border:1px solid #c7d8bf;border-radius:4px;padding:3px 5px;color:var(--teal);font-size:var(--type-meta);text-align:left;max-width:65%;overflow-wrap:anywhere}footer{display:flex;justify-content:space-between;gap:20px;font-size:var(--type-meta);color:var(--muted);padding:18px 1px 0}.modal-backdrop{position:fixed;inset:0;background:#15271e80;z-index:100;display:flex;justify-content:center;align-items:center;padding:24px}.modal{max-width:780px;width:100%;max-height:88vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:25px;box-shadow:0 20px 80px #09170d55}.modal-header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:18px}.modal-header h2{font-size:var(--type-run-title);letter-spacing:-.035em}.support-summary h3{font-size:var(--type-event-title);margin-top:10px}.support-summary p{margin-top:5px}.modal p,.modal li{font-size:var(--type-prose);line-height:1.7;color:var(--muted)}.modal h3{font-size:var(--type-heading);margin:19px 0 7px}.modal ul{padding-left:20px;margin:7px 0}.support-properties{margin:17px 0;display:flex;flex-direction:column;gap:8px;padding:13px;background:#f0f4e8;border-radius:7px}.support-properties>div{display:flex;justify-content:space-between;gap:15px;font-size:var(--type-ui)}.support-properties dt{color:var(--muted)}.support-properties dd{margin:0;text-align:right;overflow-wrap:anywhere}.source-hashes>div{padding:8px 0;border-bottom:1px solid var(--line)}.source-hashes strong{font-size:var(--type-ui);display:block}.source-hashes code{font-size:var(--type-meta);overflow-wrap:anywhere;color:var(--muted);display:block;margin-top:3px}.support-footnote{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.load-spinner{color:var(--muted);font-size:var(--type-ui)}.caution-text{color:var(--amber)}
+@media(min-width:1600px){.workspace{grid-template-columns:260px minmax(480px,1fr) 330px}.source-viewport{height:450px}.event-list{max-height:720px}}
+@media(max-width:1240px){.app{padding:22px 18px}.workspace{grid-template-columns:205px minmax(340px,1fr) 265px;gap:12px}.top-actions .badge{display:none}.schema-badge{display:none}.source-label{display:none}.run-stats{gap:12px}.panel-title{padding-left:11px;padding-right:11px}.event-row{padding:8px 5px}.effect-panel{padding:14px}.lane-label{display:none}#laneSelect{max-width:185px}.run-picker{gap:9px}}
+@media(max-width:990px){.workspace{grid-template-columns:200px minmax(0,1fr)}.right-column{grid-column:2;display:grid;grid-template-columns:1fr 1fr}.values-panel{grid-column:span 2}.right-column .object-panel{min-width:0}.values-panel #valuesList{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 11px 7px}.value-row{width:100%;margin:0}.source-viewport{height:380px}.run-picker .picker-label{display:none}.run-picker select{min-width:180px}.run-stats .run-stat:nth-child(3){display:none}.topbar{align-items:flex-start}.top-actions{padding-top:5px}.left-column{grid-row:span 2}.event-list{max-height:850px}}
+@media(max-width:680px){.app{padding:16px 11px}.brand-icon{width:34px;height:34px}.brand{gap:9px}.top-actions .button{padding:6px 8px}.run-picker{flex-wrap:wrap;padding:10px;margin-top:19px;gap:8px}.run-picker select{flex-basis:100%;max-width:100%;min-width:0}.run-intro{padding-top:17px;gap:10px}.run-stats{gap:9px}.run-stats .run-stat:nth-child(2){display:none}.notice{padding-bottom:12px}.playback-toolbar{flex-wrap:wrap;gap:8px}.transport{margin-left:auto}.transport-position{min-width:auto}.playback-toolbar #eventSlider{order:4;flex-basis:66%}#laneSelect{order:5;max-width:36%;flex:1;padding-right:20px}.workspace{display:block}.left-column{margin-bottom:12px}.journey-panel .panel-title{padding-top:11px;padding-bottom:7px}.chapter-list{flex-direction:row;overflow:auto;gap:5px}.chapter-button{min-width:150px;max-width:180px;flex-shrink:0}.chapter-description{display:none}.event-list{display:flex;overflow:auto;max-height:145px;min-height:0;padding:6px}.event-row{min-width:170px;max-width:170px;padding:7px;flex-shrink:0}.reading-tip{display:none}.right-column{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}.source-viewport{height:350px}.line-number{width:39px;min-width:39px;padding-right:10px}.source-footer{gap:8px}.source-tab{padding:12px 7px}.source-header{padding:0 7px}.effect-tabs{gap:13px}.values-panel #valuesList{padding-left:9px;padding-right:9px}.context-panel .panel-title>span{display:none}.context-identities{padding-left:10px;padding-right:10px}.stack-frame{padding:6px;gap:5px}.object-summary{padding:6px}.object-type{margin-left:4px}.object-panel #objectView{padding-left:9px;padding-right:9px}footer{display:block;line-height:1.7}footer span{display:block}.modal-backdrop{padding:12px}.modal{padding:18px}}
+/* Groups retain every recorded child event and summarize observations, never iterations. */
+.observation-group{border:1px solid var(--line);border-radius:7px;margin:6px 1px;background:#f2f5e9;overflow:hidden}.observation-group.contains-selected{border-color:#92b39a}.observation-group>summary{display:block;list-style:none;padding:10px 9px}.observation-group>summary::-webkit-details-marker{display:none}.observation-group>summary:hover{background:#eaf0e1}.group-heading{display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:var(--type-ui)}.group-heading strong{font-weight:600;color:var(--teal)}.group-heading>.mono{font-size:var(--type-meta);color:var(--muted)}.group-location{display:block;font-size:var(--type-meta);color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.group-code{display:block;font-size:var(--type-code);line-height:1.5;margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}.group-context{display:block;font-size:var(--type-meta);color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.group-summary-label{display:block;margin-top:10px;font-size:var(--type-meta);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.group-value-summary{display:flex;flex-direction:column;gap:5px;margin-top:5px}.group-value-summary>span{display:flex;flex-direction:column;gap:1px;font-size:var(--type-meta);overflow-wrap:anywhere}.group-value-summary strong{font-size:var(--type-meta);font-weight:600;color:var(--ink)}.group-value-summary>span>.mono:last-child{color:var(--muted)}.group-extra,.group-difference-count{display:block;font-size:var(--type-meta);color:var(--muted);line-height:1.5;margin-top:7px}.group-expand{display:block;font-size:var(--type-meta);color:var(--teal);font-weight:600;margin-top:8px}.group-expand:before{content:'▸ ';font-size:var(--type-meta)}.observation-group[open] .group-expand:before{content:'▾ '}.observation-group-children{border-top:1px solid var(--line);padding:4px;background:var(--surface);max-height:340px;overflow:auto}.observation-group-children .event-row{margin:1px 0}.observation-group-children .event-row-title{font-size:var(--type-meta)}
+@media(max-width:680px){.observation-group{min-width:210px;max-width:230px;flex-shrink:0;align-self:flex-start}.event-list:has(.observation-group){max-height:265px;align-items:flex-start}.observation-group-children{max-height:205px}.observation-group-children .event-row{width:100%;min-width:0;max-width:none}.group-value-summary{display:grid;grid-template-columns:1fr 1fr;gap:5px}.group-summary-label{margin-top:7px}}
+h1, .run-intro h2, .effect-panel h3 { text-wrap: balance; }
+.annotation p, .event-message, .observation-note, .modal p, .modal li { max-inline-size: 65ch; }
+.run-stat strong, .event-number, .transport-position { font-variant-numeric: tabular-nums; }
+.topbar, .top-actions, .run-picker, .panel-title, .source-footer { flex-wrap: wrap; }
+.top-actions { min-width: 0; max-width: 100%; gap: .6rem 1rem; }
+.top-actions label { display: inline-flex; align-items: center; gap: .4rem; }
+#noteNav { min-width: 0; max-width: 100%; overflow: clip; overflow-clip-margin: 6px; }
+#noteSelect { width: 30ch; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.panel-title { align-items: baseline; }
+.effect-tabs { gap: .25rem 1rem; flex-wrap: wrap; }
+.event-number { white-space: nowrap; }
+.run-intro > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .topbar { align-items: stretch; gap: .875rem; }
+  .top-actions { flex: 1 1 100%; }
+  #noteNav { display: grid; justify-items: start; }
+  .right-column, .values-panel #valuesList { grid-template-columns: minmax(0, 1fr); }
+  .values-panel { grid-column: auto; }
+  .event-row { min-width: min(16rem, 83vw); max-width: min(16rem, 83vw); }
+  .event-list { max-height: 13rem; }
+  .observation-group-children .event-row { min-width: 0; max-width: none; }
+  .modal-header { align-items: flex-start; }
+}
+.step-explanation { padding: .85rem 1rem; margin-bottom: .75rem; }
+.step-explanation h3 { font-size: var(--type-heading); font-weight: 600; }
+.step-explanation .annotation { padding: .35rem 0 .65rem; }
+.step-explanation .annotation:last-child { padding-bottom: 0; }
+.step-explanation .annotation p { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">↳</span><h1>Execution Lab</h1></div>
+    <div class="top-actions"><label><input id="showNotes" type="checkbox" checked> Show explanations</label>
+    <label id="noteNav">Explained step <select id="noteSelect"><option value="">Choose a step</option></select></label><span class="badge neutral" id="captureBadge">Loading recording</span><button class="button secondary" id="supportButton">Evidence &amp; coverage</button></div>
+  </header>
+  <section class="run-picker" aria-label="Recording selection">
+    <label class="picker-label" for="scenarioSelect">Explore a recording</label>
+    <select id="scenarioSelect" aria-label="Choose a recording"></select>
+    <label class="button secondary upload-label" for="importFile">Open recording JSON<input id="importFile" type="file" accept=".json,application/json"></label>
+    <button class="button quiet" id="downloadButton" disabled>Save JSON</button>
+    <span class="schema-badge">Protocol 1.0 · Handlebars</span>
+  </section>
+  <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+  <section class="run-intro"><div><h2 id="runTitle">Loading…</h2><p id="runDescription"></p></div><div class="run-stats" id="runStats"></div></section>
+  <div class="notice" id="captureNotice"></div>
+  <section class="playback-toolbar" aria-label="Playback controls">
+    <div class="segmented"><button id="guidedButton" aria-pressed="true">Guided</button><button id="allButton" aria-pressed="false">Every event</button></div>
+    <div class="transport"><button class="button icon" id="previousButton" aria-label="Previous event" title="Previous event · Left arrow">←</button><button class="button icon" id="nextButton" aria-label="Next event" title="Next event · Right arrow">→</button></div>
+    <input id="eventSlider" type="range" min="0" max="0" value="0" aria-label="Position in recording">
+    <span class="transport-position" id="transportPosition"></span>
+    <label class="lane-label" for="laneSelect">Context</label><select id="laneSelect" aria-label="Filter thread and task"><option value="all">All contexts</option></select>
+  </section>
+  <div class="workspace">
+    <aside class="left-column">
+      <section class="panel journey-panel"><div class="panel-title"><h3>Recorded path</h3><span id="eventCount"></span></div><div id="chapterList" class="chapter-list"></div><div id="eventList" class="event-list"></div></section>
+      <div class="reading-tip"><strong>Follow a question.</strong><p>Choose an event. Inspect its state. Select a value or source line to follow its history.</p></div>
+    </aside>
+    <div class="center-column">
+      <section id="explanationPanel" class="panel step-explanation" aria-labelledby="explanationHeading" hidden>
+        <h3 id="explanationHeading">Step explanation</h3>
+        <div id="explanationView"></div>
+      </section>
+      <section class="source-panel" aria-label="Captured source">
+        <div class="source-header"><div id="sourceTabs" class="source-tabs" role="tablist" aria-label="Source files"></div><span class="source-label">Captured source</span></div>
+        <div id="sourceUnavailable" class="source-unavailable" hidden>Source position unavailable for this observation.</div>
+        <div id="sourceViewport" class="source-viewport" tabindex="0"><div id="sourceLines"></div></div>
+        <div class="source-footer"><span id="sourceLocation"></span><span id="sourcePhase"></span></div>
+      </section>
+      <section class="panel effect-panel" aria-label="Selected event"><div id="eventEffect"></div>
+        <div class="effect-tabs" role="tablist"><button id="changesTab" class="active" role="tab" aria-selected="true">Observed changes</button><button id="rawTab" role="tab" aria-selected="false">Saved evidence</button></div>
+        <div id="changesView"></div><div id="rawView" hidden></div>
+      </section>
+      <section class="panel history-panel"><details id="lineHistoryDetails"><summary><span>Executions of this line</span><span id="lineHistoryCount"></span></summary><div id="lineHistory"></div></details></section>
+      <section class="panel output-panel"><details id="outputDetails"><summary><span>Recorded output</span><span id="outputCount"></span></summary><div id="outputLog"></div></details></section>
+    </div>
+    <aside class="right-column">
+      <section class="panel values-panel"><div class="panel-title"><h3>Observed state</h3><div class="segmented small"><button id="previousStateButton" aria-pressed="false" title="Previous saved observation">Previous</button><button id="selectedStateButton" aria-pressed="true" title="Selected saved observation">Selected</button></div></div><div id="stateBoundary" class="state-boundary"></div><div id="valuesList"></div><p class="panel-footnote">Select a binding to inspect its recorded history.</p><div id="valueHistory" class="value-history" hidden></div></section>
+      <section class="panel context-panel"><div class="panel-title"><h3>Execution context</h3><span>Innermost first</span></div><div id="contextView"></div></section>
+      <section class="panel object-panel"><div class="panel-title"><h3>Objects &amp; aliases</h3><span id="objectCount"></span></div><div id="objectView"></div></section>
+    </aside>
+  </div>
+  <footer><span>Recorded observations only. Playback never executes Python.</span><span id="footerMeta"></span></footer>
+</main>
+<div class="modal-backdrop" id="supportModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="supportTitle"><div class="modal-header"><h2 id="supportTitle">Evidence &amp; coverage</h2><button class="button secondary" id="closeSupport">Close</button></div><div id="supportContent"></div></section></div>
+<script id="templates-data" type="application/json">{"changes":"{{#if note}}\u003cp class=\"observation-note\">{{note}}\u003c/p>{{/if}}\n{{#each changes}}\u003cdiv class=\"change-row\">\u003cdiv>\u003cspan class=\"mono change-name\">{{name}}\u003c/span>\u003cspan class=\"change-class\">{{classificationLabel}}\u003c/span>\u003c/div>\u003cdiv class=\"change-values\">\u003cspan class=\"old-value\">{{beforeText}}\u003c/span>\u003cspan class=\"change-arrow\">→\u003c/span>\u003cspan class=\"new-value\">{{afterText}}\u003c/span>\u003c/div>\u003c/div>{{/each}}\n{{#unless changes}}\u003cp class=\"empty\">{{emptyMessage}}\u003c/p>{{/unless}}\n","context":"\u003cdiv class=\"context-identities\">\u003cdiv>\u003cspan>Thread\u003c/span>\u003ccode>{{thread}}\u003c/code>\u003c/div>\u003cdiv>\u003cspan>Task\u003c/span>\u003ccode>{{task}}\u003c/code>\u003c/div>\u003cdiv>\u003cspan>Pause\u003c/span>\u003ccode>{{pause}}\u003c/code>\u003c/div>\u003c/div>\n{{#if warning}}\u003cp class=\"inline-warning\">{{warning}}\u003c/p>{{/if}}\n\u003cdiv class=\"stack-frames\">{{#each frames}}\u003cdiv class=\"stack-frame\">\u003cspan class=\"stack-depth\">{{depth}}\u003c/span>\u003cdiv>\u003cstrong class=\"mono\">{{name}}\u003c/strong>\u003cspan class=\"mono stack-source\">{{location}}\u003c/span>\u003cspan class=\"stack-identity\">{{identity}}\u003c/span>\u003c/div>\u003c/div>{{/each}}\u003c/div>\n{{#unless frames}}\u003cp class=\"empty padded\">No stack frames were captured.\u003c/p>{{/unless}}\n{{#if truncated}}\u003cp class=\"inline-warning\">Stack is incomplete. Additional frames were not captured.\u003c/p>{{/if}}\n","effect":"\u003cdiv class=\"effect-heading\">\u003cspan class=\"mono effect-location\">#{{seq}} · {{location}}\u003c/span>\u003cspan class=\"badge {{badgeClass}}\">{{kindLabel}}\u003c/span>\u003c/div>\n\u003ch3>{{title}}\u003c/h3>\u003cdiv class=\"effect-chips\">{{#each chips}}\u003cspan class=\"chip\">{{this}}\u003c/span>{{/each}}\u003c/div>\n{{#if code}}\u003cpre class=\"event-code\">{{code}}\u003c/pre>{{/if}}\n{{#if message}}\u003cp class=\"event-message {{#if caution}}caution-text{{/if}}\">{{message}}\u003c/p>{{/if}}\n{{#if result}}\u003cdiv class=\"returned-value\">\u003cspan class=\"eyebrow\">Recorded result\u003c/span>\u003ccode>{{result}}\u003c/code>\u003c/div>{{/if}}\n","events":"{{#*inline \"event-row\"}}\n\u003cbutton class=\"event-row {{#if selected}}selected{{/if}} {{#if caution}}caution{{/if}}\" data-event=\"{{id}}\" {{#if selected}}aria-current=\"step\"{{/if}}>\n  \u003cspan class=\"event-marker {{kind}}\">\u003c/span>\u003cspan class=\"event-row-body\">\u003cspan class=\"event-row-top\">\u003cspan class=\"event-kind\">{{kindLabel}}\u003c/span>\u003cspan class=\"mono event-number\">#{{seq}}\u003c/span>\u003c/span>\u003cspan class=\"event-row-title\">{{title}}\u003c/span>{{#if location}}\u003cspan class=\"event-location\">{{location}}\u003c/span>{{/if}}{{#if context}}\u003cspan class=\"event-context-small\">{{context}}\u003c/span>{{/if}}\u003c/span>\n\u003c/button>\n{{/inline}}\n{{#each events}}\n{{#if isGroup}}\n\u003cdetails class=\"observation-group {{#if selected}}contains-selected{{/if}}\" data-observation-group=\"{{id}}\" {{#if open}}open{{/if}}>\n  \u003csummary>\u003cspan class=\"group-heading\">\u003cstrong>{{count}} observations\u003c/strong>\u003cspan class=\"mono\">#{{firstSeq}}–{{lastSeq}}\u003c/span>\u003c/span>\u003cspan class=\"group-location mono\">{{location}}\u003c/span>\u003ccode class=\"group-code\">{{code}}\u003c/code>\u003cspan class=\"group-context\">{{context}}\u003c/span>\u003cspan class=\"group-summary-label\">First → last observed\u003c/span>\u003cspan class=\"group-value-summary\">{{#each summaries}}\u003cspan>\u003cstrong class=\"mono\">{{name}}\u003c/strong>\u003cspan class=\"mono\">{{beforeText}} → {{afterText}}\u003c/span>\u003c/span>{{/each}}\u003c/span>{{#if omittedSummaryCount}}\u003cspan class=\"group-extra\">{{omittedSummaryCount}} additional bindings inside\u003c/span>{{/if}}\u003cspan class=\"group-difference-count\">{{differenceCount}} observed differences between adjacent snapshots\u003c/span>\u003cspan class=\"group-expand\">Individual observations\u003c/span>\u003c/summary>\n  \u003cdiv class=\"observation-group-children\">{{#each events}}{{> event-row}}{{/each}}\u003c/div>\n\u003c/details>\n{{else}}{{> event-row}}{{/if}}\n{{/each}}\n{{#unless events}}\u003cp class=\"empty\">No events match this context. Choose All contexts to return to the full recording.\u003c/p>{{/unless}}\n","explanation":"{{#each annotations}}\u003carticle class=\"annotation\">\u003cp>{{text}}\u003c/p>\u003cdiv class=\"evidence-links\">{{#each links}}\u003cbutton class=\"evidence-button\" data-event=\"{{id}}\">#{{seq}} · {{location}}\u003c/button>{{/each}}\u003c/div>\u003c/article>{{/each}}","history":"{{#if title}}\u003cdiv class=\"history-heading\">\u003cstrong class=\"mono\">{{title}}\u003c/strong>{{#if close}}\u003cbutton class=\"text-button\" data-close-history=\"true\">Close\u003c/button>{{/if}}\u003c/div>{{/if}}\n{{#if note}}\u003cp class=\"history-note\">{{note}}\u003c/p>{{/if}}\n\u003cdiv class=\"history-entries\">{{#each entries}}\u003cbutton class=\"history-entry {{#if selected}}selected{{/if}} {{#if future}}future{{/if}}\" data-event=\"{{eventId}}\">\u003cspan class=\"history-entry-top\">\u003cspan class=\"mono\">#{{seq}} · {{location}}\u003c/span>\u003cspan>{{phase}}\u003c/span>\u003c/span>\u003cspan class=\"mono history-entry-value\">{{text}}\u003c/span>\u003cspan class=\"history-context\">{{context}}\u003c/span>\u003c/button>{{/each}}\u003c/div>\n{{#unless entries}}\u003cp class=\"empty\">No matching observations were captured.\u003c/p>{{/unless}}\n","objects":"{{#if selected}}\n\u003cbutton class=\"text-button object-back\" data-object-reset=\"true\">← All captured objects\u003c/button>\n\u003cdiv class=\"object-heading\">\u003cstrong class=\"mono\">{{selected.id}}\u003c/strong>\u003cspan>{{selected.type}}\u003c/span>\u003c/div>\u003cdiv class=\"object-metadata\">\u003cspan class=\"tag\">{{selected.identityScope}} identity\u003c/span>\u003cspan class=\"tag {{#if selected.partial}}warning{{/if}}\">{{selected.status}}\u003c/span>\u003c/div>\n{{#if cycleNotice}}\u003cp class=\"inline-warning\">{{cycleNotice}}\u003c/p>{{/if}}\n{{#if selected.aliases}}\u003cdiv class=\"alias-list\">\u003cspan class=\"eyebrow\">References to this object\u003c/span>{{#each selected.aliases}}\u003ccode>{{this}}\u003c/code>{{/each}}\u003c/div>{{/if}}\n\u003cdiv class=\"object-entries\">{{#each selected.entries}}\u003cdiv class=\"object-entry\">\u003cspan class=\"mono object-key\">{{key}}\u003c/span>{{#if objectId}}\u003cbutton class=\"object-link mono\" data-object=\"{{objectId}}\">{{text}}{{#if self}} ↻{{else}} ↗{{/if}}\u003c/button>{{else}}\u003cspan class=\"mono object-value\">{{text}}\u003c/span>{{/if}}\u003c/div>{{/each}}\u003c/div>\n{{#unless selected.entries}}\u003cp class=\"empty\">No object entries are available.\u003c/p>{{/unless}}\n{{#if selected.omitted}}\u003cp class=\"inline-warning\">{{selected.omitted}} entries omitted.\u003c/p>{{/if}}\n{{else}}\n\u003cdiv class=\"object-list\">{{#each objects}}\u003cbutton class=\"object-summary\" data-object=\"{{id}}\">\u003cspan>\u003cstrong class=\"mono\">{{id}}\u003c/strong>\u003cspan class=\"object-type\">{{type}}\u003c/span>\u003c/span>\u003cspan class=\"object-size\">{{entries}} entries · {{status}}\u003c/span>{{#if aliases}}\u003cspan class=\"object-aliases\">{{aliases}}\u003c/span>{{/if}}\u003c/button>{{/each}}\u003c/div>\n{{#unless objects}}\u003cp class=\"empty\">This observation contains no captured object graph. Preview strings do not establish object identity.\u003c/p>{{/unless}}\n{{/if}}\n","source":"{{#each lines}}\u003cdiv class=\"source-line {{#if current}}current{{/if}} {{#if visited}}visited{{/if}}\" data-source-line=\"{{number}}\" {{#if current}}aria-current=\"step\"{{/if}}>\u003cbutton class=\"line-number\" data-inspect-line=\"{{number}}\" title=\"Show recorded occurrences of line {{number}}\">{{number}}\u003c/button>\u003cspan class=\"source-text\">{{text}}\u003c/span>\u003c/div>{{/each}}\n","support":"\u003cdiv class=\"support-summary\">\u003cspan class=\"badge neutral\">{{captureLabel}}\u003c/span>\u003ch3>{{title}}\u003c/h3>\u003cp>{{description}}\u003c/p>\u003c/div>\n\u003cdl class=\"support-properties\">\u003cdiv>\u003cdt>Backend\u003c/dt>\u003cdd>\u003ccode>{{backend}}\u003c/code>\u003c/dd>\u003c/div>\u003cdiv>\u003cdt>Recording schema\u003c/dt>\u003cdd>{{schemaVersion}}\u003c/dd>\u003c/div>\u003cdiv>\u003cdt>Python\u003c/dt>\u003cdd>{{pythonVersion}}\u003c/dd>\u003c/div>\u003cdiv>\u003cdt>Saved events / snapshots\u003c/dt>\u003cdd>{{eventCount}} / {{snapshotCount}}\u003c/dd>\u003c/div>\u003cdiv>\u003cdt>Source integrity\u003c/dt>\u003cdd>SHA-256 verified for every captured source\u003c/dd>\u003c/div>\u003c/dl>\n\u003ch3>What this evidence supports\u003c/h3>\u003cp>Playback displays recorded observations. It does not replay the Python interpreter or fill the gaps between pauses. A suspended source location does not mean the highlighted line already completed.\u003c/p>\n\u003cp>Object aliases are shown only when recorded references identify the same object. Snapshot-scoped identities are not compared across pauses. Preview differences are labelled as preview differences.\u003c/p>\n\u003cp>Consecutive observations may fold together when they share a source location, phase, verified pause context, and known invocation. Counts refer to saved observations, not inferred loop iterations. Every child event remains selectable; recorded decisions, results, exceptions, and protocol gaps are not folded into these groups.\u003c/p>\n\u003ch3>Capture limitations\u003c/h3>\u003cul>{{#each limitations}}\u003cli>{{this}}\u003c/li>{{/each}}\u003c/ul>\n{{#if warnings}}\u003ch3>Recording notes\u003c/h3>\u003cul>{{#each warnings}}\u003cli>{{this}}\u003c/li>{{/each}}\u003c/ul>{{/if}}\n\u003ch3>Captured source versions\u003c/h3>\u003cdiv class=\"source-hashes\">{{#each sources}}\u003cdiv>\u003cstrong>{{path}}\u003c/strong>\u003ccode>{{sha256}}\u003c/code>\u003c/div>{{/each}}\u003c/div>\n\u003cp class=\"support-footnote\">The renderer uses Handlebars templates over validated protocol data. Imported source and values are escaped as text. No imported template or Python expression is executed.\u003c/p>\n","values":"{{#each values}}\u003cbutton class=\"value-row {{#if selected}}selected{{/if}}\" data-value=\"{{name}}\">\u003cspan class=\"value-top\">\u003cspan class=\"mono value-name\">{{name}}\u003c/span>\u003cspan class=\"value-type\">{{type}}\u003c/span>\u003c/span>\u003cspan class=\"mono value-text\">{{text}}\u003c/span>\u003cspan class=\"value-tags\">{{#each tags}}\u003cspan class=\"tag {{#if warning}}warning{{/if}}\">{{text}}\u003c/span>{{/each}}\u003c/span>\u003c/button>{{/each}}\n{{#unless values}}\u003cp class=\"empty padded\">{{emptyMessage}}\u003c/p>{{/unless}}\n"}</script>
+<script id="catalog-data" type="application/json">__PLAYBACK_CATALOG__</script>
+<script>__HANDLEBARS_CDN__</script>
+<script>/* Execution recording v1.0. Pure evidence functions; no Python evaluation. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.ExecutionCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const EVENT_KINDS = new Set(['command', 'control_result', 'snapshot', 'origin_report', 'output', 'gap', 'finished']);
+  const PHASES = new Set(['before', 'after', 'suspended', 'unknown']);
+  const CAPTURE_KINDS = new Set(['debugger', 'fixture', 'protocol-example']);
+  const VALUE_KINDS = new Set(['scalar', 'ref', 'preview', 'unavailable']);
+  const SCOPES = new Set(['local', 'watch', 'global', 'return']);
+  const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
+  const isId = value => typeof value === 'string' && value.length > 0;
+  const isSafeInt = value => Number.isSafeInteger(value);
+  const isNullableId = value => value === null || isId(value);
+  const canonical = value => {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+    return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
+  };
+  const lineCount = code => Math.max(1, code.split('\n').length - (code.endsWith('\n') ? 1 : 0));
+  const valueEvidence = value => {
+    const fields = {
+      scalar: ['kind', 'type', 'text'], ref: ['kind', 'objectId'],
+      preview: ['kind', 'type', 'text', 'representation', 'truncated', 'hasChildren'],
+      unavailable: ['kind', 'reason', 'message']
+    }[value.kind] || ['kind'];
+    return Object.fromEntries(fields.filter(field => own(value, field)).map(field => [field, value[field]]));
+  };
+  const heapEvidence = node => ({ type: node.type, status: node.status, omitted: node.omitted,
+    entries: node.entries.map(entry => ({ key: entry.key, value: valueEvidence(entry.value) })) });
+
+  function validateBundle(bundle) {
+    const errors = [], warnings = [];
+    const fail = (path, message) => { if (errors.length < 200) errors.push(path + ': ' + message); };
+    const object = (value, path) => { if (!isObject(value)) { fail(path, 'must be an object'); return false; } return true; };
+    const array = (value, path) => { if (!Array.isArray(value)) { fail(path, 'must be an array'); return false; } return true; };
+    const string = (value, path, allowEmpty = true) => {
+      if (typeof value !== 'string' || (!allowEmpty && !value.length)) { fail(path, 'must be ' + (allowEmpty ? 'a string' : 'a nonempty string')); return false; }
+      return true;
+    };
+    const bool = (value, path) => { if (typeof value !== 'boolean') fail(path, 'must be a boolean'); };
+    const allowed = (value, choices, path) => { if (!choices.has(value)) fail(path, 'unsupported value ' + String(value)); };
+
+    // Imported payloads must be JSON data; actual cyclic JavaScript objects are
+    // not the same thing as legal, explicit heap-reference cycles in the protocol.
+    let jsonNodes = 0;
+    function jsonData(value, path, ancestors = new Set(), depth = 0) {
+      if (++jsonNodes > 1000000) { fail(path, 'JSON data exceeds validation node limit'); return; }
+      if (depth > 100) { fail(path, 'JSON nesting exceeds 100 levels'); return; }
+      if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
+      if (typeof value === 'number') { if (!Number.isFinite(value)) fail(path, 'nonfinite numbers must be encoded as scalar text'); return; }
+      if (typeof value !== 'object') { fail(path, 'must contain JSON data only'); return; }
+      if (ancestors.has(value)) { fail(path, 'contains an actual object cycle; encode heap cycles as ref values'); return; }
+      ancestors.add(value);
+      for (const key of Object.keys(value)) jsonData(value[key], path + '.' + key, ancestors, depth + 1);
+      ancestors.delete(value);
+    }
+    jsonData(bundle, '$');
+    if (errors.length || !object(bundle, '$')) return { ok: false, errors, warnings };
+    if (bundle.schemaVersion !== '1.0') fail('schemaVersion', 'unsupported schema version; expected 1.0');
+    if (object(bundle.run, 'run')) {
+      for (const field of ['id', 'title', 'backend']) string(bundle.run[field], 'run.' + field, false);
+      string(bundle.run.description, 'run.description');
+      string(bundle.run.pythonVersion, 'run.pythonVersion');
+      allowed(bundle.run.captureKind, CAPTURE_KINDS, 'run.captureKind');
+      if (array(bundle.run.limitations, 'run.limitations')) bundle.run.limitations.forEach((v, i) => string(v, `run.limitations[${i}]`));
+    }
+    const sources = new Map();
+    if (array(bundle.sources, 'sources')) bundle.sources.forEach((source, i) => {
+      const p = `sources[${i}]`;
+      if (!object(source, p)) return;
+      if (string(source.id, p + '.id', false)) {
+        if (sources.has(source.id)) fail(p + '.id', 'duplicate source ID');
+        sources.set(source.id, source);
+      }
+      string(source.path, p + '.path', false);
+      string(source.code, p + '.code');
+      if (typeof source.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(source.sha256)) fail(p + '.sha256', 'must be a SHA-256 hex digest');
+    });
+    function position(pos, path, allowNull = false) {
+      if (allowNull && pos === null) return;
+      if (!object(pos, path)) return;
+      if (allowNull && pos.sourceId === null && pos.line === null) return;
+      if (!isId(pos.sourceId) || !sources.has(pos.sourceId)) fail(path + '.sourceId', 'must reference a captured source');
+      const source = sources.get(pos.sourceId);
+      if (!isSafeInt(pos.line) || pos.line < 1) fail(path + '.line', 'must be a positive safe integer');
+      else if (source && typeof source.code === 'string' && pos.line > lineCount(source.code)) fail(path + '.line', 'outside captured source');
+      if (own(pos, 'column') && (!isSafeInt(pos.column) || pos.column < 1)) fail(path + '.column', 'must be a positive safe integer');
+    }
+    function context(c, path) {
+      if (!object(c, path)) return;
+      for (const key of ['threadId', 'taskId', 'frameId']) if (!isNullableId(c[key])) fail(path + '.' + key, 'must be a nonempty string or null');
+    }
+    function value(v, path, heap) {
+      if (!object(v, path)) return;
+      allowed(v.kind, VALUE_KINDS, path + '.kind');
+      if (v.kind === 'scalar') {
+        string(v.type, path + '.type', false);
+        string(v.text, path + '.text');
+      } else if (v.kind === 'preview') {
+        string(v.type, path + '.type', false);
+        string(v.text, path + '.text');
+        string(v.representation, path + '.representation', false);
+        bool(v.truncated, path + '.truncated'); bool(v.hasChildren, path + '.hasChildren');
+      } else if (v.kind === 'ref') {
+        if (!isId(v.objectId) || !heap.has(v.objectId)) fail(path + '.objectId', 'unresolved reference within this snapshot');
+      } else if (v.kind === 'unavailable') {
+        string(v.reason, path + '.reason', false);
+        if (own(v, 'message')) string(v.message, path + '.message');
+      }
+    }
+
+    const events = new Map(), snapshots = new Map(), commands = new Map();
+    let previousSeq = -1;
+    if (array(bundle.events, 'events')) bundle.events.forEach((event, i) => {
+      const p = `events[${i}]`;
+      if (!object(event, p)) return;
+      if (string(event.id, p + '.id', false)) {
+        if (events.has(event.id)) fail(p + '.id', 'duplicate event ID');
+        events.set(event.id, { event, index: i });
+      }
+      if (!isSafeInt(event.seq) || event.seq < 0 || event.seq <= previousSeq) fail(p + '.seq', 'must be a strictly increasing nonnegative safe integer');
+      if (isSafeInt(event.seq)) previousSeq = event.seq;
+      allowed(event.kind, EVENT_KINDS, p + '.kind');
+      if (own(event, 'commandId') && !isNullableId(event.commandId)) fail(p + '.commandId', 'must be a nonempty string or null');
+      if (event.kind === 'command') {
+        if (string(event.commandId, p + '.commandId', false)) {
+          if (commands.has(event.commandId)) fail(p + '.commandId', 'duplicate command ID');
+          commands.set(event.commandId, { event, index: i });
+        }
+        string(event.tool, p + '.tool', false); object(event.arguments, p + '.arguments');
+      } else if (event.kind === 'control_result') {
+        string(event.commandId, p + '.commandId', false); string(event.tool, p + '.tool', false);
+        if (!own(event, 'result')) fail(p + '.result', 'raw result is required');
+        bool(event.isError, p + '.isError');
+      } else if (event.kind === 'origin_report') {
+        if (event.provider !== 'argument_origin') fail(p + '.provider', 'unsupported origin provider for v1.0');
+        object(event.request, p + '.request');
+        if (!own(event, 'report')) fail(p + '.report', 'opaque report is required');
+      } else if (event.kind === 'output') {
+        allowed(event.stream, new Set(['stdout', 'stderr', 'log']), p + '.stream');
+        string(event.text, p + '.text');
+        if (own(event, 'context')) context(event.context, p + '.context');
+      } else if (event.kind === 'gap') {
+        string(event.reason, p + '.reason', false); string(event.message, p + '.message');
+      } else if (event.kind === 'finished') {
+        allowed(event.status, new Set(['completed', 'failed', 'cancelled', 'unknown']), p + '.status');
+        if (event.exitCode !== null && !isSafeInt(event.exitCode)) fail(p + '.exitCode', 'must be an integer or null');
+      } else if (event.kind === 'snapshot') {
+        const s = event.snapshot, sp = p + '.snapshot';
+        if (!object(s, sp)) return;
+        if (string(s.id, sp + '.id', false)) {
+          if (snapshots.has(s.id)) fail(sp + '.id', 'duplicate snapshot ID');
+          snapshots.set(s.id, { snapshot: s, index: i });
+        }
+        if (!(s.pauseId === null || isId(s.pauseId) || (isSafeInt(s.pauseId) && s.pauseId >= 0))) fail(sp + '.pauseId', 'must be an ID, a nonnegative safe integer, or null');
+        if (!isNullableId(s.previousSnapshotId)) fail(sp + '.previousSnapshotId', 'must be a nonempty string or null');
+        allowed(s.coherence, new Set(['verified', 'unverified']), sp + '.coherence');
+        context(s.context, sp + '.context');
+        if (s.position !== null) position(s.position, sp + '.position');
+        if (isObject(s.position)) allowed(s.position.phase, PHASES, sp + '.position.phase');
+        if (s.position === null) warnings.push(`${event.id}: source position unavailable.`);
+        string(s.reason, sp + '.reason', false);
+        bool(s.stackComplete, sp + '.stackComplete');
+        allowed(s.coverage, new Set(['pause-observation', 'instrumented-observation']), sp + '.coverage');
+        const frameIds = new Set();
+        if (array(s.frames, sp + '.frames')) s.frames.forEach((frame, fi) => {
+          const fp = sp + `.frames[${fi}]`;
+          if (!object(frame, fp)) return;
+          if (string(frame.id, fp + '.id', false)) {
+            if (frameIds.has(frame.id)) fail(fp + '.id', 'duplicate frame ID within snapshot');
+            frameIds.add(frame.id);
+          }
+          if (!isNullableId(frame.invocationId)) fail(fp + '.invocationId', 'must be a nonempty string or null');
+          if (frame.name !== null) string(frame.name, fp + '.name');
+          position(frame, fp, true);
+        });
+        if (s.context && isId(s.context.frameId) && !frameIds.has(s.context.frameId)) fail(sp + '.context.frameId', 'must identify a frame captured in this snapshot');
+        const heap = new Map();
+        if (array(s.heap, sp + '.heap')) {
+          s.heap.forEach((node, ni) => {
+            const np = sp + `.heap[${ni}]`;
+            if (!object(node, np)) return;
+            if (string(node.id, np + '.id', false)) {
+              if (heap.has(node.id)) fail(np + '.id', 'duplicate heap object ID');
+              heap.set(node.id, node);
+            }
+            string(node.type, np + '.type', false);
+            allowed(node.identityScope, new Set(['run', 'snapshot']), np + '.identityScope');
+            allowed(node.status, new Set(['complete', 'partial', 'opaque', 'redacted']), np + '.status');
+            if (!(node.omitted === null || (isSafeInt(node.omitted) && node.omitted >= 0))) fail(np + '.omitted', 'must be a nonnegative safe integer or null');
+            if (node.status === 'complete' && node.omitted !== 0) fail(np + '.omitted', 'a complete object cannot omit entries');
+          });
+          s.heap.forEach((node, ni) => {
+            if (!isObject(node)) return;
+            const np = sp + `.heap[${ni}]`;
+            if (array(node.entries, np + '.entries')) node.entries.forEach((entry, ei) => {
+              const ep = np + `.entries[${ei}]`;
+              if (!object(entry, ep)) return;
+              string(entry.key, ep + '.key'); value(entry.value, ep + '.value', heap);
+            });
+          });
+        }
+        const bindings = new Set();
+        if (array(s.values, sp + '.values')) s.values.forEach((binding, bi) => {
+          const bp = sp + `.values[${bi}]`;
+          if (!object(binding, bp)) return;
+          string(binding.name, bp + '.name', false); allowed(binding.scope, SCOPES, bp + '.scope');
+          const key = binding.scope + '\u0000' + binding.name;
+          if (bindings.has(key)) fail(bp, 'duplicate binding name within scope');
+          bindings.add(key); value(binding.value, bp + '.value', heap);
+        });
+        if (own(s, 'result')) value(s.result, sp + '.result', heap);
+        if (own(s, 'exception') && object(s.exception, sp + '.exception')) {
+          string(s.exception.type, sp + '.exception.type', false); string(s.exception.message, sp + '.exception.message');
+          allowed(s.exception.phase, new Set(['raised', 'handled', 'propagating', 'unknown']), sp + '.exception.phase');
+        }
+        for (const field of ['originReportRefs', 'rawRefs']) if (array(s[field], sp + '.' + field)) s[field].forEach((id, ri) => string(id, `${sp}.${field}[${ri}]`, false));
+        if (s.coherence === 'unverified') warnings.push(`${event.id}: snapshot coherence is unverified; do not merge it with another pause.`);
+        if (!s.stackComplete) warnings.push(`${event.id}: stack is incomplete.`);
+      }
+    });
+
+    if (Array.isArray(bundle.events)) bundle.events.forEach((event, i) => {
+      if (!isObject(event)) return;
+      const p = `events[${i}]`;
+      if (event.kind !== 'command' && isId(event.commandId)) {
+        const command = commands.get(event.commandId);
+        if (!command || command.index >= i) fail(p + '.commandId', 'must refer to an earlier command');
+        else if (event.kind === 'control_result' && event.tool !== command.event.tool) fail(p + '.tool', 'must match the referenced command tool');
+      }
+      const s = event.snapshot;
+      if (event.kind !== 'snapshot' || !isObject(s)) return;
+      if (isId(s.previousSnapshotId)) {
+        const prev = snapshots.get(s.previousSnapshotId);
+        if (!prev || prev.index >= i) fail(p + '.snapshot.previousSnapshotId', 'must refer to an earlier snapshot');
+      }
+      for (const field of ['originReportRefs', 'rawRefs']) {
+        if (!Array.isArray(s[field])) continue;
+        s[field].forEach((id, ri) => {
+          const target = events.get(id), rp = `${p}.snapshot.${field}[${ri}]`;
+          if (!target || target.index >= i) fail(rp, 'must refer to earlier saved evidence');
+          else if (field === 'originReportRefs' && target.event.kind !== 'origin_report') fail(rp, 'must reference an origin_report event');
+          else if (field === 'rawRefs' && !['control_result', 'origin_report', 'output'].includes(target.event.kind)) fail(rp, 'must reference raw result, origin, or output evidence');
+        });
+      }
+    });
+
+    if (object(bundle.presentation, 'presentation')) {
+      const chapterIds = new Set();
+      if (array(bundle.presentation.chapters, 'presentation.chapters')) bundle.presentation.chapters.forEach((chapter, i) => {
+        const p = `presentation.chapters[${i}]`;
+        if (!object(chapter, p)) return;
+        if (string(chapter.id, p + '.id', false)) {
+          if (chapterIds.has(chapter.id)) fail(p + '.id', 'duplicate chapter ID');
+          chapterIds.add(chapter.id);
+        }
+        string(chapter.title, p + '.title', false); string(chapter.description, p + '.description');
+        if (array(chapter.eventIds, p + '.eventIds')) chapter.eventIds.forEach((id, ri) => { if (!events.has(id)) fail(`${p}.eventIds[${ri}]`, 'unresolved event reference'); });
+      });
+      if (array(bundle.presentation.annotations, 'presentation.annotations')) bundle.presentation.annotations.forEach((annotation, i) => {
+        const p = `presentation.annotations[${i}]`;
+        if (!object(annotation, p)) return;
+        if (!events.has(annotation.eventId)) fail(p + '.eventId', 'unresolved event reference');
+        string(annotation.text, p + '.text');
+        if (annotation.basis !== 'curated') fail(p + '.basis', 'must label interpretation as curated');
+        if (array(annotation.evidenceIds, p + '.evidenceIds')) annotation.evidenceIds.forEach((id, ri) => { if (!events.has(id)) fail(`${p}.evidenceIds[${ri}]`, 'unresolved evidence reference'); });
+      });
+    }
+    if (!snapshots.size) warnings.push('Recording contains no snapshots. Only explicitly saved non-snapshot events can be shown.');
+    return { ok: errors.length === 0, errors, warnings };
+  }
+
+  async function verifySourceHashes(bundle) {
+    const errors = [];
+    if (!bundle || !Array.isArray(bundle.sources)) return { ok: false, errors: ['sources must be an array'] };
+    for (const source of bundle.sources) {
+      if (!source || typeof source.code !== 'string' || typeof source.sha256 !== 'string') { errors.push('Invalid source hash input'); continue; }
+      let digest;
+      try {
+        if (typeof process === 'object' && process.versions && process.versions.node && typeof require === 'function') {
+          digest = require('node:crypto').createHash('sha256').update(source.code, 'utf8').digest('hex');
+        } else if (globalThis.crypto && globalThis.crypto.subtle) {
+          const bytes = new TextEncoder().encode(source.code);
+          const result = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+          digest = Array.from(new Uint8Array(result), b => b.toString(16).padStart(2, '0')).join('');
+        } else {
+          errors.push('SHA-256 verification is unavailable in this browser context. Open the file in a modern browser or use localhost.');
+          break;
+        }
+      } catch (error) { errors.push(`${source.id}: SHA-256 verification failed: ${error.message}`); continue; }
+      if (digest !== source.sha256.toLowerCase()) errors.push(`${source.id}: captured source hash mismatch`);
+    }
+    return { ok: errors.length === 0, errors };
+  }
+
+  function indexBundle(bundle) {
+    const eventsById = new Map(), snapshotsById = new Map(), sourcesById = new Map();
+    for (const event of bundle.events) {
+      eventsById.set(event.id, event);
+      if (event.kind === 'snapshot') snapshotsById.set(event.snapshot.id, event.snapshot);
+    }
+    for (const source of bundle.sources) sourcesById.set(source.id, source);
+    return { eventsById, snapshotsById, sourcesById };
+  }
+
+  function snapshotAt(bundle, eventId) {
+    let snapshot = null;
+    for (const event of bundle.events) {
+      if (event.kind === 'snapshot') snapshot = event.snapshot;
+      if (event.id === eventId) return snapshot;
+    }
+    return null;
+  }
+
+  function invocationOf(snapshot) {
+    if (!snapshot || !snapshot.context || !isId(snapshot.context.frameId)) return null;
+    const frame = snapshot.frames.find(f => f.id === snapshot.context.frameId);
+    return frame && isId(frame.invocationId) ? frame.invocationId : null;
+  }
+
+  function sameContext(left, right, scope) {
+    if (scope === 'global') return left.position !== null && right.position !== null &&
+      left.position.sourceId === right.position.sourceId;
+    const a = invocationOf(left), b = invocationOf(right);
+    return a !== null && a === b && left.context.threadId === right.context.threadId && left.context.taskId === right.context.taskId;
+  }
+
+  function changesBetween(previous, current) {
+    if (!current) return [];
+    const changes = [];
+    const left = new Map((previous ? previous.values : []).map(b => [b.scope + '\u0000' + b.name, b]));
+    const right = new Map(current.values.map(b => [b.scope + '\u0000' + b.name, b]));
+    const leftHeap = new Map((previous ? previous.heap : []).map(node => [node.id, node]));
+    const rightHeap = new Map(current.heap.map(node => [node.id, node]));
+    for (const [key, binding] of right) {
+      const prior = left.get(key), before = prior ? prior.value : null, after = binding.value;
+      let classification = null;
+      if (!prior) classification = 'new_binding';
+      else if (!sameContext(previous, current, binding.scope)) classification = 'context_changed';
+      else if (before.kind === 'unavailable' || after.kind === 'unavailable') classification = 'unavailable';
+      else if (before.kind === 'ref' && after.kind === 'ref') {
+        const a = leftHeap.get(before.objectId), b = rightHeap.get(after.objectId);
+        if (!a || !b || a.identityScope !== 'run' || b.identityScope !== 'run') classification = 'identity_unavailable';
+        else if (before.objectId !== after.objectId) classification = 'reference_changed';
+      } else if (canonical(valueEvidence(before)) !== canonical(valueEvidence(after))) {
+        classification = before.kind === 'preview' || after.kind === 'preview' ? 'preview_changed' :
+          before.kind === 'ref' || after.kind === 'ref' ? 'reference_changed' : 'scalar_changed';
+      }
+      if (classification) changes.push({ name: binding.name, scope: binding.scope, before, after, classification });
+    }
+    for (const [key, binding] of left) if (!right.has(key)) changes.push({ name: binding.name, scope: binding.scope, before: binding.value, after: null,
+      classification: sameContext(previous, current, binding.scope) ? 'no_longer_observed' : 'context_changed' });
+    // Heap nodes are compared independently of bindings. Multiple names can point
+    // to the same object; a mutation is listed once, and cycles require no traversal.
+    for (const [id, node] of rightHeap) {
+      const prior = leftHeap.get(id);
+      if (!prior || prior.identityScope !== 'run' || node.identityScope !== 'run') continue;
+      if (canonical(heapEvidence(prior)) !== canonical(heapEvidence(node))) {
+        const complete = prior.status === 'complete' && node.status === 'complete';
+        changes.push({ name: `object ${id}`, objectId: id,
+          before: { kind: 'preview', type: prior.type, text: heapSummary(prior), representation: 'recorded object entries', truncated: prior.status !== 'complete', hasChildren: prior.entries.length > 0 },
+          after: { kind: 'preview', type: node.type, text: heapSummary(node), representation: 'recorded object entries', truncated: node.status !== 'complete', hasChildren: node.entries.length > 0 },
+          classification: complete ? 'object_changed' : 'object_preview_changed' });
+      }
+    }
+    return changes;
+  }
+
+  function heapSummary(node) {
+    const entries = node.entries.slice(0, 5).map(entry => `${entry.key}: ${summarizeValue(entry.value)}`);
+    if (node.entries.length > 5 || node.omitted) entries.push('…');
+    return `${node.type} {${entries.join(', ')}} [${node.status}]`;
+  }
+
+  function summarizeValue(value, heap = []) {
+    if (!value) return 'not observed';
+    const clip = text => text.length > 240 ? text.slice(0, 239) + '…' : text;
+    if (value.kind === 'scalar') return clip(value.text);
+    if (value.kind === 'preview') return clip(value.text) + (value.truncated ? ' [truncated preview]' : ' [preview]');
+    if (value.kind === 'unavailable') return `unavailable: ${value.reason}${value.message ? ' — ' + clip(value.message) : ''}`;
+    if (value.kind === 'ref') {
+      const object = heap.find(node => node.id === value.objectId);
+      return object ? `${object.type} → ${value.objectId} (${object.status}, ${object.entries.length} captured entries)` : `reference → ${value.objectId}`;
+    }
+    return 'unsupported value tag';
+  }
+
+  function lineOccurrences(bundle, sourceId, line) {
+    return bundle.events.filter(event => event.kind === 'snapshot' && event.snapshot.position !== null &&
+      event.snapshot.position.sourceId === sourceId && event.snapshot.position.line === line);
+  }
+
+  function valueHistory(bundle, name, contextFilter = {}) {
+    const rows = [];
+    for (const event of bundle.events) {
+      if (event.kind !== 'snapshot') continue;
+      const snapshot = event.snapshot, invocationId = invocationOf(snapshot);
+      if (own(contextFilter, 'threadId') && snapshot.context.threadId !== contextFilter.threadId) continue;
+      if (own(contextFilter, 'taskId') && snapshot.context.taskId !== contextFilter.taskId) continue;
+      if (own(contextFilter, 'invocationId') && invocationId !== contextFilter.invocationId) continue;
+      for (const binding of snapshot.values) {
+        if (binding.name !== name || (own(contextFilter, 'scope') && binding.scope !== contextFilter.scope)) continue;
+        rows.push({ eventId: event.id, snapshotId: snapshot.id, value: binding.value, context: snapshot.context, invocationId, scope: binding.scope });
+      }
+    }
+    return rows;
+  }
+
+  function renderFingerprint(bundle, eventId) {
+    const event = bundle.events.find(e => e.id === eventId);
+    if (!event) throw new Error('Unknown event ID: ' + eventId);
+    const snapshot = snapshotAt(bundle, eventId);
+    const source = snapshot && snapshot.position ? bundle.sources.find(s => s.id === snapshot.position.sourceId) : null;
+    return canonical({ schemaVersion: bundle.schemaVersion, runId: bundle.run.id, event, snapshot, source: source || null });
+  }
+
+  return Object.freeze({ validateBundle, verifySourceHashes, indexBundle, snapshotAt, changesBetween,
+    lineOccurrences, valueHistory, summarizeValue, renderFingerprint });
+});
+</script>
+<script>/* Deterministic playback UI. Templates are trusted application code; bundles are data. */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const C = window.ExecutionCore;
+  const templateSource = JSON.parse($('templates-data').textContent);
+  const catalog = JSON.parse($('catalog-data').textContent);
+  const templates = new Map();
+  for (const [name, source] of Object.entries(templateSource)) {
+    templates.set(name.replace(/\.hbs$/, '').split('/').pop(), Handlebars.compile(source));
+  }
+  const paint = (id, name, model) => { $(id).innerHTML = templates.get(name)(model); };
+  const text = (id, value) => { $(id).textContent = value ?? ''; };
+  const short = (value, length = 110) => {
+    const str = String(value ?? '');
+    return str.length > length ? str.slice(0, length - 1) + '…' : str;
+  };
+  const laneKey = context => JSON.stringify([context?.threadId ?? null, context?.taskId ?? null]);
+  const laneLabel = context => {
+    const thread = context?.threadId == null ? 'Thread unknown' : `Thread ${context.threadId}`;
+    return context?.taskId == null ? thread : `${thread} · task ${context.taskId}`;
+  };
+  const titleCase = str => String(str || '').replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
+  let bundle = null, index = null, selectedId = null, selectedSource = null;
+  let mode = 'guided', lane = 'all', statePhase = 'selected', tab = 'changes';
+  let historyName = null, focusedObject = null, objectTrail = [], historyLine = null;
+  let validationWarnings = [], loadGeneration = 0, loadedCatalogId = null, lastRenderedSource = null;
+  let selectedChapter = null;
+  let essentialEventIds = new Set(), eventOrder = new Map();
+  const openedObservationGroups = new Set();
+
+  function currentEvent() { return index?.eventsById.get(selectedId) || null; }
+  function currentSnapshot() { return bundle && selectedId ? C.snapshotAt(bundle, selectedId) : null; }
+  function previousSnapshot(snapshot) { return snapshot?.previousSnapshotId ? index.snapshotsById.get(snapshot.previousSnapshotId) || null : null; }
+  function selectedInvocation(snapshot) {
+    if(snapshot?.context?.frameId == null)return null;
+    return snapshot.frames?.find(frame=>frame.id===snapshot.context.frameId)?.invocationId ?? null;
+  }
+  function shownSnapshot() {
+    const snapshot = currentSnapshot();
+    return statePhase === 'previous' ? previousSnapshot(snapshot) : snapshot;
+  }
+  function sourceFor(position) { return position ? index?.sourcesById.get(position.sourceId) || null : null; }
+  function location(position) {
+    const source = sourceFor(position);
+    return source && position.line != null ? `${source.path}:${position.line}` : 'Source position unavailable';
+  }
+  function sourceLine(position) {
+    const source = sourceFor(position);
+    return source && position.line != null ? source.code.split('\n')[position.line - 1] || '' : '';
+  }
+  function snapshotEvent(snapshot) { return snapshot ? bundle.events.find(e => e.kind === 'snapshot' && e.snapshot.id === snapshot.id) : null; }
+  function eventContext(event) { return event.kind === 'snapshot' ? event.snapshot.context : event.context || null; }
+  function visibleEvents() {
+    if (!bundle) return [];
+    let events = bundle.events;
+    if (mode === 'guided') {
+      const selected = new Set((bundle.presentation?.chapters || []).flatMap(c => c.eventIds || []));
+      if (selected.size) {
+        // Editorial routes cannot suppress observed differences or recorded control facts.
+        events = events.filter(e => selected.has(e.id) || essentialEventIds.has(e.id));
+      }
+    }
+    if (lane !== 'all') events = events.filter(e => {
+      const context = eventContext(e);
+      return context ? laneKey(context) === lane : !['snapshot'].includes(e.kind);
+    });
+    return events;
+  }
+  function captureLabel(run) {
+    if (run.captureKind === 'fixture') return 'Instrumented Python fixture';
+    if (run.captureKind === 'protocol-example') return 'Protocol example';
+    return 'Debugger recording';
+  }
+  function valueText(value, heap) { return value == null ? 'Not observed' : C.summarizeValue(value, heap || []); }
+  function computeEssentialEvents() {
+    const neutralReasons=new Set(['observation','line','step']);
+    essentialEventIds=new Set(bundle.events.filter(event=>{
+      if(event.kind!=='snapshot')return true;
+      const snapshot=event.snapshot;
+      if(snapshot.exception||Object.prototype.hasOwnProperty.call(snapshot,'result')||
+        !neutralReasons.has(snapshot.reason)||snapshot.decision!=null||snapshot.branch!=null)return true;
+      const previous=previousSnapshot(snapshot);
+      return !previous||C.changesBetween(previous,snapshot).length>0;
+    }).map(event=>event.id));
+    eventOrder=new Map(bundle.events.map((event,i)=>[event.id,i]));
+  }
+  function observationGroupKey(event) {
+    if(event.kind!=='snapshot')return null;
+    const snapshot=event.snapshot,invocation=selectedInvocation(snapshot);
+    if(!snapshot.position||snapshot.coherence!=='verified'||snapshot.pauseId==null||
+      snapshot.context.threadId==null||snapshot.context.frameId==null||invocation==null||
+      !['observation','line','step'].includes(snapshot.reason)||snapshot.exception||
+      Object.prototype.hasOwnProperty.call(snapshot,'result')||snapshot.decision!=null||snapshot.branch!=null)return null;
+    return JSON.stringify([snapshot.position.sourceId,snapshot.position.line,snapshot.position.phase,
+      snapshot.context.threadId,snapshot.context.taskId,snapshot.context.frameId,invocation,snapshot.reason]);
+  }
+  function observationGroup(events) {
+    const first=events[0],last=events.at(-1),left=first.snapshot,right=last.snapshot;
+    const id=JSON.stringify([first.id,last.id]);
+    const selected=events.some(event=>event.id===selectedId);
+    if(selected)openedObservationGroups.add(id);
+    const before=new Map(left.values.map(binding=>[`${binding.scope}\u0000${binding.name}`,binding]));
+    const after=new Map(right.values.map(binding=>[`${binding.scope}\u0000${binding.name}`,binding]));
+    const names=[...new Set([...before.keys(),...after.keys()])];
+    const endpointChanges=C.changesBetween(left,right);
+    const changedNames=new Set(endpointChanges.map(change=>`${change.scope}\u0000${change.name}`));
+    const ordered=[...names.filter(name=>changedNames.has(name)),...names.filter(name=>!changedNames.has(name))];
+    const summaries=ordered.slice(0,4).map(key=>({name:(after.get(key)||before.get(key)).name,
+      beforeText:short(valueText(before.get(key)?.value,left.heap),65),
+      afterText:short(valueText(after.get(key)?.value,right.heap),65)}));
+    let differenceCount=0;
+    for(let i=1;i<events.length;i++)differenceCount+=C.changesBetween(events[i-1].snapshot,events[i].snapshot).length;
+    return {isGroup:true,id,count:events.length,open:openedObservationGroups.has(id),selected,
+      location:location(left.position),code:sourceLine(left.position),
+      context:`${laneLabel(left.context)} · ${selectedInvocation(left)}`,
+      firstSeq:first.seq,lastSeq:last.seq,summaries,differenceCount,
+      omittedSummaryCount:Math.max(0,names.length-summaries.length),events:events.map(eventModel),eventIds:events.map(event=>event.id)};
+  }
+  function timelineEntries() {
+    const events=visibleEvents(),entries=[];
+    for(let i=0;i<events.length;){
+      const key=observationGroupKey(events[i]);let end=i+1;
+      if(key!==null)while(end<events.length&&observationGroupKey(events[end])===key&&
+        eventOrder.get(events[end].id)===eventOrder.get(events[end-1].id)+1&&
+        events[end].snapshot.previousSnapshotId===events[end-1].snapshot.id)end++;
+      if(end-i>=3)entries.push(observationGroup(events.slice(i,end)));
+      else for(let j=i;j<end;j++)entries.push(eventModel(events[j]));
+      i=end;
+    }
+    return entries;
+  }
+  function eventModel(event) {
+    const snapshot = event.kind === 'snapshot' ? event.snapshot : null;
+    const chips = [];
+    let title = '', message = '', result = '', caution = false, kindLabel = titleCase(event.kind);
+    if (snapshot) {
+      kindLabel = titleCase(snapshot.reason || 'Observation');
+      title = snapshot.exception ? `${snapshot.exception.type}: ${snapshot.exception.message}` :
+        snapshot.reason === 'yield' && snapshot.position?.phase === 'before' ? 'Generator reaches yield' :
+        snapshot.result ? `Recorded ${snapshot.reason === 'yield' ? 'yield' : 'result'}: ${short(valueText(snapshot.result, snapshot.heap), 90)}` :
+        snapshot.reason === 'return' ? 'Return observation' :
+        snapshot.reason === 'await' ? 'Task reaches an await' :
+        snapshot.reason === 'yield' ? 'Generator yields control' :
+        snapshot.reason === 'cleanup' ? 'Cleanup observation' :
+        `${titleCase(snapshot.reason || 'State')} at ${location(snapshot.position)}`;
+      const invocation = selectedInvocation(snapshot);
+      if (invocation != null) chips.push(`call ${invocation}`);
+      chips.push(laneLabel(snapshot.context));
+      chips.push(`pause ${snapshot.pauseId ?? 'unavailable'}`);
+      chips.push(`phase: ${snapshot.position?.phase || 'unknown'}`);
+      if (snapshot.position?.phase === 'suspended' || snapshot.position?.phase === 'before')
+        message = snapshot.coverage === 'instrumented-observation' ? 'The recorder observed this frame before the line ran.' : 'Execution is paused at this location.';
+      else if (snapshot.position?.phase === 'after')
+        message = 'This recorded observation is marked after the highlighted source location.';
+      else message = 'The capture does not establish a before/after source phase.';
+      if (snapshot.coherence === 'unverified') {
+        caution = true;
+        message += ' The capture could not verify a single coherent pause context.';
+      }
+      if (snapshot.exception) {
+        chips.push(`exception: ${snapshot.exception.phase}`);
+        caution = true;
+      }
+      if (snapshot.result) result = valueText(snapshot.result, snapshot.heap);
+    } else if (event.kind === 'command') {
+      title = `${event.tool}: ${event.arguments?.action || 'request'}`;
+      message = 'Saved command request. Issuing a command does not prove that execution reached its intended destination.';
+      if (event.commandId) chips.push(event.commandId);
+    } else if (event.kind === 'control_result') {
+      const outcome = event.result?.outcome;
+      title = event.isError ? 'Debugger tool reported an error' : `${event.tool}: ${outcome || 'response saved'}`;
+      caution = event.isError || outcome === 'timeout';
+      message = outcome === 'timeout' ? 'The wait timed out. The debugger action may still be running; this record does not imply cancellation or a completed step.' :
+        'This is the saved tool response. A following snapshot, when captured, establishes the observed state.';
+      if (event.commandId) chips.push(event.commandId);
+    } else if (event.kind === 'origin_report') {
+      title = `Recorded origin report${event.request?.name ? ` · ${event.request.name}` : ''}`;
+      message = 'Provider evidence is preserved as supplied. Open Saved evidence to inspect the opaque report; the viewer does not invent its semantics.';
+      chips.push(event.provider || 'provider');
+    } else if (event.kind === 'output') {
+      title = `${event.stream}: ${short(event.text.trim(), 105) || '(empty output)'}`;
+      message = 'Output captured during this run. Its text is shown without evaluation.';
+    } else if (event.kind === 'gap') {
+      title = `Unobserved execution · ${titleCase(event.reason)}`;
+      message = event.message;
+      caution = true;
+    } else if (event.kind === 'finished') {
+      title = `Recording ${event.status}`;
+      message = `Recorded termination status${event.exitCode == null ? '; exit code unavailable' : `; exit code ${event.exitCode}`}. A final return value is shown only if explicitly captured.`;
+      caution = event.status !== 'completed';
+    }
+    return {id:event.id,seq:event.seq,kind:event.kind,kindLabel,title,message,result,caution,
+      badgeClass:caution?'caution':'',chips,code:snapshot?sourceLine(snapshot.position):'',
+      location:snapshot?location(snapshot.position):'Saved protocol event',
+      context:snapshot?laneLabel(snapshot.context):'',selected:event.id===selectedId};
+  }
+  function changesModel() {
+    const current = currentSnapshot(), previous = previousSnapshot(current);
+    if (currentEvent()?.kind !== 'snapshot') return {changes:[],note:'This protocol event has no new state snapshot.',emptyMessage:'The state panel shows the most recent captured observation, clearly identified by its snapshot ID.'};
+    if (!previous) return {changes:[],note:'First saved observation in this history.',emptyMessage:'No earlier snapshot is available for comparison.'};
+    const changes = C.changesBetween(previous,current).map(c => ({...c,
+      classificationLabel:titleCase(c.classification),beforeText:valueText(c.before,previous.heap),afterText:valueText(c.after,current.heap)}));
+    return {changes,note:`Comparing saved observations ${previous.id} → ${current.id}. Differences are not attributed to unseen statements.`,
+      emptyMessage:'No comparable recorded value changes between these observations. Equal previews do not prove unchanged object contents.'};
+  }
+  function renderHeader() {
+    const select = $('noteSelect');
+    select.replaceChildren(new Option('Choose a step', ''));
+    for (const note of bundle.presentation?.annotations || [])
+      select.add(new Option('#' + index.eventsById.get(note.eventId).seq + ' · ' + short(note.text, 60), note.eventId));
+    text('runTitle',bundle.run.title); text('runDescription',bundle.run.description || '');
+    text('captureBadge',captureLabel(bundle.run));
+    document.title=`${bundle.run.title} · Execution Lab`;
+    const counts=[['events',bundle.events.length],['snapshots',bundle.events.filter(e=>e.kind==='snapshot').length],['sources',bundle.sources.length]];
+    $('runStats').replaceChildren(...counts.map(([label,value])=>{const div=document.createElement('div');div.className='run-stat';const strong=document.createElement('strong');strong.textContent=String(value);const span=document.createElement('span');span.textContent=label;div.append(strong,span);return div;}));
+    text('captureNotice',bundle.run.captureKind==='fixture' ? 'Executed, instrumented Python examples. These observations were not captured from a live PyCharm session.' :
+      bundle.run.captureKind==='protocol-example' ? 'Protocol example. This demonstrates saved debugger responses and coverage boundaries; it is not a live IDE capture.' :
+      'Saved debugger evidence. Capture limitations and incomplete observations remain visible.');
+    text('footerMeta',`${bundle.run.backend} · schema ${bundle.schemaVersion} · source hashes verified`);
+    const contexts=new Map();
+    for(const event of bundle.events)if(event.kind==='snapshot')contexts.set(laneKey(event.snapshot.context),laneLabel(event.snapshot.context));
+    $('laneSelect').replaceChildren(new Option('All contexts','all'),...[...contexts].map(([value,label])=>new Option(label,value)));
+    $('laneSelect').value=lane;
+    $('downloadButton').disabled=false;
+  }
+  function renderControls() {
+    const events=visibleEvents(),at=events.findIndex(e=>e.id===selectedId);
+    $('guidedButton').setAttribute('aria-pressed',String(mode==='guided'));
+    $('allButton').setAttribute('aria-pressed',String(mode==='all'));
+    $('previousButton').disabled=at<=0;
+    $('nextButton').disabled=at<0||at>=events.length-1;
+    $('eventSlider').max=String(Math.max(0,events.length-1));$('eventSlider').value=String(Math.max(0,at));
+    text('transportPosition',`${at<0?0:at+1} / ${events.length}`);
+    text('eventCount',`${events.length} ${mode==='guided'?'selected':'events'}`);
+    $('laneSelect').value=lane;
+    const previous=previousSnapshot(currentSnapshot());
+    $('previousStateButton').disabled=!previous;
+    if(!previous&&statePhase==='previous')statePhase='selected';
+    $('previousStateButton').setAttribute('aria-pressed',String(statePhase==='previous'));
+    $('selectedStateButton').setAttribute('aria-pressed',String(statePhase==='selected'));
+  }
+  function renderTimeline() {
+    const chapters=bundle.presentation?.chapters||[];
+    $('chapterList').replaceChildren(...chapters.map(chapter=>{
+      const button=document.createElement('button');button.className='chapter-button'+((chapter.eventIds||[]).includes(selectedId)?' active':'');
+      button.dataset.chapter=chapter.id;button.textContent=chapter.title;
+      if(chapter.description){const desc=document.createElement('span');desc.className='chapter-description';desc.textContent=short(chapter.description,100);button.append(desc);}
+      return button;
+    }));
+    paint('eventList','events',{events:timelineEntries()});
+    $('eventList').querySelectorAll('[data-observation-group]').forEach(details=>{
+      details.addEventListener('toggle',()=>{
+        if(details.open)openedObservationGroups.add(details.dataset.observationGroup);
+        else openedObservationGroups.delete(details.dataset.observationGroup);
+      });
+    });
+    const selected=$('eventList').querySelector('.event-row.selected');
+    if(selected){
+      const children=selected.closest('.observation-group-children');
+      if(children){const childRow=selected.getBoundingClientRect(),childBounds=children.getBoundingClientRect();
+        if(childRow.top<childBounds.top)children.scrollTop-=childBounds.top-childRow.top+5;
+        else if(childRow.bottom>childBounds.bottom)children.scrollTop+=childRow.bottom-childBounds.bottom+5;
+      }
+      const container=$('eventList'),row=selected.getBoundingClientRect(),bounds=container.getBoundingClientRect();
+      if(getComputedStyle(container).display==='flex'){
+        if(row.left<bounds.left)container.scrollLeft-=bounds.left-row.left+8;
+        else if(row.right>bounds.right)container.scrollLeft+=row.right-bounds.right+8;
+      }
+      if(row.top<bounds.top)container.scrollTop-=bounds.top-row.top+8;
+      else if(row.bottom>bounds.bottom)container.scrollTop+=row.bottom-bounds.bottom+8;
+    }
+  }
+  function renderSource() {
+    const snapshot=currentSnapshot(),position=snapshot?.position||null;
+    if(!selectedSource&&position)selectedSource=position.sourceId;
+    if(!selectedSource&&bundle.sources.length)selectedSource=bundle.sources[0].id;
+    const source=index.sourcesById.get(selectedSource)||null;
+    $('sourceTabs').replaceChildren(...bundle.sources.map(item=>{const button=document.createElement('button');button.className='source-tab'+(item.id===selectedSource?' active':'');button.dataset.source=item.id;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(item.id===selectedSource));button.textContent=item.path;return button;}));
+    $('sourceUnavailable').hidden=Boolean(position);
+    const viewport=$('sourceViewport'),oldScroll=viewport.scrollTop,fileChanged=lastRenderedSource!==selectedSource;
+    const seen=new Set(bundle.events.filter(e=>e.seq<=currentEvent().seq&&e.kind==='snapshot'&&e.snapshot.position?.sourceId===selectedSource).map(e=>e.snapshot.position.line));
+    paint('sourceLines','source',{lines:source?source.code.split('\n').map((line,i)=>({number:i+1,text:line||' ',current:position?.sourceId===source.id&&position.line===i+1,visited:seen.has(i+1)})):[]});
+    const active=$('sourceLines').querySelector('.current');
+    if(active){const top=active.offsetTop-$('sourceLines').offsetTop;if(fileChanged||top<oldScroll+35||top>oldScroll+viewport.clientHeight-65)viewport.scrollTop=Math.max(0,top-viewport.clientHeight*.4);else viewport.scrollTop=oldScroll;}
+    else if(fileChanged)viewport.scrollTop=0;
+    lastRenderedSource=selectedSource;
+    text('sourceLocation',position?.sourceId===selectedSource?location(position):source?`${source.path} · source context`: 'No captured source');
+    const ownSnapshot=currentEvent().kind==='snapshot';
+    text('sourcePhase',snapshot?`${ownSnapshot?'':'Last observation · '}${position?.phase||'position unavailable'}`:'No observation yet');
+  }
+  function renderEffect() {
+    const event=currentEvent();paint('eventEffect','effect',eventModel(event));paint('changesView','changes',changesModel());
+    const annotations=(bundle.presentation?.annotations||[]).filter(a=>a.eventId===event.id).map(a=>({...a,links:(a.evidenceIds||[]).map(id=>index.eventsById.get(id)).filter(Boolean).map(e=>({id:e.id,seq:e.seq,location:e.kind==='snapshot'?location(e.snapshot.position):titleCase(e.kind)}))}));
+    const showNotes = $('showNotes').checked;
+    $('noteNav').hidden = !showNotes || $('noteSelect').options.length < 2;
+    $('noteSelect').value = annotations.length ? event.id : '';
+    $('chapterList').hidden = !showNotes;
+    paint('explanationView','explanation',{annotations: showNotes ? annotations : []});
+    const refs=currentSnapshot()?.rawRefs||[];
+    const rawPayload=event.kind==='origin_report'?event.report:event.kind==='control_result'?event.result:
+      {event,linkedEvidence:refs.map(id=>index.eventsById.get(id)).filter(Boolean)};
+    const note=document.createElement('p');note.className='raw-note';note.textContent=event.kind==='origin_report'?'Opaque provider report, preserved as recorded. Its event schema is not inferred by this viewer.':'Exact saved protocol data. The displayed source and values are derived from this recording.';
+    const pre=document.createElement('pre');pre.className='raw-evidence';pre.textContent=JSON.stringify(rawPayload,null,2);$('rawView').replaceChildren(note,pre);
+    for(const [name,id]of [['changes','changesTab'],['raw','rawTab']]){$(id).classList.toggle('active',name===tab);$(id).setAttribute('aria-selected',String(name===tab));$(name+'View').hidden=name!==tab;}
+    $('explanationPanel').hidden = !showNotes || annotations.length === 0;
+  }
+  function renderValues() {
+    const snapshot=shownSnapshot();
+    text('stateBoundary',snapshot?`${statePhase==='previous'?'Previous observation':'Selected observation'} · ${snapshot.id} · ${laneLabel(snapshot.context)}`:'No saved observation available');
+    paint('valuesList','values',{emptyMessage:'No values were captured for this observation.',values:(snapshot?.values||[]).map(binding=>{
+      const value=binding.value,tags=[];
+      if(value.kind==='preview'){tags.push({text:'preview',warning:false});if(value.truncated)tags.push({text:'truncated',warning:true});if(value.hasChildren)tags.push({text:'children not expanded',warning:true});}
+      if(value.kind==='unavailable')tags.push({text:value.reason,warning:true});
+      if(value.kind==='ref'){const object=snapshot.heap.find(o=>o.id===value.objectId);tags.push({text:`ref ${value.objectId}`,warning:false});if(object?.status!=='complete')tags.push({text:object?.status||'unavailable',warning:true});}
+      return {name:binding.name,type:value.type||value.kind,text:valueText(value,snapshot.heap),tags,selected:historyName===binding.name};
+    })});
+    renderValueHistory();
+  }
+  function renderValueHistory() {
+    $('valueHistory').hidden=!historyName;
+    if(!historyName)return;
+    const snapshot=shownSnapshot(),contextFilter={};
+    if(snapshot?.context?.threadId!=null)contextFilter.threadId=snapshot.context.threadId;
+    if(snapshot?.context?.taskId!=null)contextFilter.taskId=snapshot.context.taskId;
+    const invocation=selectedInvocation(snapshot);
+    if(invocation!=null)contextFilter.invocationId=invocation;
+    const history=C.valueHistory(bundle,historyName,contextFilter);
+    paint('valueHistory','history',{title:historyName,close:true,note:invocation?`Observations in invocation ${invocation}. A changed preview is not proof of a changed object.`:'Invocation identity is unavailable. Rows remain separate observations; no binding continuity is inferred.',entries:history.map(item=>{
+      const event=index.eventsById.get(item.eventId),observed=index.snapshotsById.get(item.snapshotId);
+      return {eventId:item.eventId,seq:event.seq,location:location(observed?.position),phase:observed?.position?.phase||'unknown',text:valueText(item.value,observed?.heap),context:`${laneLabel(item.context)} · ${item.invocationId||'invocation unavailable'}`,selected:item.eventId===selectedId,future:event.seq>currentEvent().seq};
+    })});
+  }
+  function renderContext() {
+    const snapshot=shownSnapshot();
+    paint('contextView','context',{thread:snapshot?.context?.threadId??'not captured',task:snapshot?.context?.taskId??'not captured',pause:snapshot?.pauseId??'not captured',warning:snapshot?.coherence==='unverified'?'Pause coherence was not verified. These observations may have been collected by separate debugger calls.':null,truncated:snapshot?.stackComplete===false,frames:(snapshot?.frames||[]).map((frame,i)=>({depth:i+1,name:frame.name||'Frame name unavailable',location:frame.sourceId?location({sourceId:frame.sourceId,line:frame.line}):'Source unavailable',identity:frame.invocationId?`invocation ${frame.invocationId}`:`frame ${frame.id||i} · invocation unavailable`}))});
+  }
+  function aliasesFor(snapshot,objectId) {
+    const aliases=(snapshot?.values||[]).filter(b=>b.value.kind==='ref'&&b.value.objectId===objectId).map(b=>b.name);
+    for(const object of snapshot?.heap||[])for(const entry of object.entries||[])if(entry.value.kind==='ref'&&entry.value.objectId===objectId)aliases.push(`${object.id}.${entry.key}`);
+    return aliases;
+  }
+  function renderObjects() {
+    const snapshot=shownSnapshot(),heap=snapshot?.heap||[];
+    text('objectCount',`${heap.length} captured`);
+    const selected=heap.find(o=>o.id===focusedObject)||null;
+    if(!selected)focusedObject=null;
+    const model={objects:heap.map(object=>({id:object.id,type:object.type,status:object.status,entries:object.entries.length,aliases:aliasesFor(snapshot,object.id).join(' · ')}))};
+    if(selected)model.selected={...selected,partial:selected.status!=='complete',aliases:aliasesFor(snapshot,selected.id),entries:selected.entries.map(entry=>({key:entry.key,text:valueText(entry.value,heap),objectId:entry.value.kind==='ref'?entry.value.objectId:null,self:entry.value.kind==='ref'&&entry.value.objectId===selected.id}))};
+    if(objectTrail.slice(0,-1).includes(focusedObject))model.cycleNotice='Back-reference to an already viewed object. Its entries are shown once; the graph is not recursively expanded.';
+    paint('objectView','objects',model);
+  }
+  function renderLineHistory() {
+    const position=historyLine||currentSnapshot()?.position;
+    const events=position?C.lineOccurrences(bundle,position.sourceId,position.line):[];
+    text('lineHistoryCount',`${events.length} observations`);
+    paint('lineHistory','history',{title:position?location(position):'Source position unavailable',note:'Each row identifies a separate recorded occurrence. The same source line can belong to different calls or tasks.',entries:events.map(event=>({eventId:event.id,seq:event.seq,location:location(event.snapshot.position),phase:event.snapshot.position?.phase||'unknown',text:eventModel(event).title,context:`${laneLabel(event.snapshot.context)} · ${selectedInvocation(event.snapshot)||'invocation unavailable'}`,selected:event.id===selectedId,future:event.seq>currentEvent().seq}))});
+  }
+  function renderOutput() {
+    const events=bundle.events.filter(e=>e.kind==='output');text('outputCount',`${events.length} chunks`);
+    if(!events.length){const empty=document.createElement('p');empty.className='empty padded';empty.textContent='No output stream was captured.';$('outputLog').replaceChildren(empty);return;}
+    $('outputLog').replaceChildren(...events.map(event=>{const div=document.createElement('div');div.className='output-chunk'+(event.seq>currentEvent().seq?' future':'');const label=document.createElement('span');label.className='output-meta';label.textContent=`#${event.seq} · ${event.stream}${event.seq>currentEvent().seq?' · later in recording':''}`;const pre=document.createElement('pre');pre.textContent=event.text;div.append(label,pre);return div;}));
+  }
+  function renderSupport() {
+    const limitations=[...(bundle.run.limitations||[])];
+    if(bundle.run.captureKind==='fixture')limitations.unshift('This is an actually executed, instrumented Python fixture. It is not a live PyCharm or pydevd recording.');
+    if(bundle.run.captureKind==='protocol-example')limitations.unshift('This is a protocol example, not an observed live IDE session.');
+    if(!limitations.length)limitations.push('The recording covers its saved observations only; unobserved execution is not reconstructed.');
+    paint('supportContent','support',{...bundle.run,captureLabel:captureLabel(bundle.run),schemaVersion:bundle.schemaVersion,pythonVersion:bundle.run.pythonVersion||'not recorded',eventCount:bundle.events.length,snapshotCount:bundle.events.filter(e=>e.kind==='snapshot').length,limitations,warnings:validationWarnings,sources:bundle.sources});
+  }
+  function render() {
+    if(!bundle||!currentEvent())return;
+    renderControls();renderTimeline();renderSource();renderEffect();renderValues();renderContext();renderObjects();renderLineHistory();renderOutput();
+  }
+  function selectEvent(id) {
+    if(!index?.eventsById.has(id))return false;
+    selectedId=id;
+    if(!visibleEvents().some(e=>e.id===id)){mode='all';lane='all';}
+    const snapshot=currentSnapshot();
+    if(snapshot?.position)selectedSource=snapshot.position.sourceId;
+    historyLine=null;objectTrail=[];focusedObject=null;
+    render();return true;
+  }
+  function step(offset) {
+    const events=visibleEvents(),at=events.findIndex(e=>e.id===selectedId),next=events[Math.max(0,Math.min(events.length-1,at+offset))];
+    if(next)selectEvent(next.id);
+  }
+  function setMode(value) {
+    mode=value==='all'?'all':'guided';const events=visibleEvents();
+    if(!events.some(e=>e.id===selectedId)&&events.length){const seq=currentEvent()?.seq??0;selectedId=(events.find(e=>e.seq>=seq)||events.at(-1)).id;const snapshot=currentSnapshot();if(snapshot?.position)selectedSource=snapshot.position.sourceId;}
+    render();return mode;
+  }
+  function setLane(value) {
+    lane=value;const events=visibleEvents();if(events.length&&!events.some(e=>e.id===selectedId))selectedId=events[0].id;
+    if(!events.length)lane='all';
+    const snapshot=currentSnapshot();if(snapshot?.position)selectedSource=snapshot.position.sourceId;
+    render();return lane;
+  }
+  function error(message) {text('errorBanner',message);$('errorBanner').hidden=false;}
+  async function loadBundle(candidate,options={}) {
+    const generation=++loadGeneration;
+    try {
+      const copy=JSON.parse(JSON.stringify(candidate));
+      const validation=C.validateBundle(copy);
+      if(!validation.ok)throw new Error(validation.errors.join('\n'));
+      const hashes=await C.verifySourceHashes(copy);
+      if(!hashes.ok)throw new Error(hashes.errors.join('\n'));
+      if(generation!==loadGeneration)return {ok:false,errors:['A newer recording load superseded this one.']};
+      bundle=copy;index=C.indexBundle(bundle);validationWarnings=validation.warnings||[];
+      openedObservationGroups.clear();computeEssentialEvents();
+      mode='guided';lane='all';statePhase='selected';tab='changes';historyName=null;focusedObject=null;objectTrail=[];historyLine=null;selectedChapter=null;lastRenderedSource=null;
+      selectedId=(visibleEvents().find(e=>e.kind==='snapshot')||visibleEvents()[0]||bundle.events[0])?.id||null;
+      selectedSource=currentSnapshot()?.position?.sourceId||bundle.sources[0]?.id||null;
+      loadedCatalogId=options.catalogId||null;
+      if(loadedCatalogId)$('scenarioSelect').value=loadedCatalogId;
+      else{let imported=$('scenarioSelect').querySelector('option[value="__imported"]');if(!imported){imported=new Option('Imported recording','__imported');$('scenarioSelect').append(imported);}imported.textContent=`Imported · ${bundle.run.title}`;$('scenarioSelect').value='__imported';}
+      $('errorBanner').hidden=true;renderHeader();renderSupport();render();return {ok:true,warnings:validationWarnings};
+    } catch(caught) {
+      if(generation===loadGeneration){error(`Recording rejected. ${bundle?'The previous valid recording is unchanged.':'No recording was loaded.'}\n${caught.message}`);if(loadedCatalogId)$('scenarioSelect').value=loadedCatalogId;}
+      return {ok:false,errors:[caught.message]};
+    }
+  }
+  function showSupport(open){$('supportModal').hidden=!open;if(open)$('closeSupport').focus();else $('supportButton').focus();}
+  function getViewModel(){return bundle?{event:currentEvent(),snapshot:currentSnapshot(),displaySnapshot:shownSnapshot(),previousSnapshot:previousSnapshot(currentSnapshot()),changes:changesModel(),source:index.sourcesById.get(selectedSource)||null,sourceLine:sourceLine(currentSnapshot()?.position),visibleEventIds:visibleEvents().map(e=>e.id),timelineGroups:timelineEntries().filter(entry=>entry.isGroup).map(entry=>({id:entry.id,eventIds:entry.eventIds,count:entry.count,differenceCount:entry.differenceCount,summaries:entry.summaries})),lane,mode,statePhase}:null;}
+  $('scenarioSelect').replaceChildren(...catalog.map(item=>new Option(item.title||item.bundle?.run?.title||item.id,item.id)));
+  $('scenarioSelect').addEventListener('change',event=>{const item=catalog.find(item=>item.id===event.target.value);if(item)loadBundle(item.bundle,{catalogId:item.id});});
+  $('importFile').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{await loadBundle(JSON.parse(await file.text()));}catch(caught){error(`Recording rejected. The current recording is unchanged.\n${caught.message}`);}event.target.value='';});
+  $('showNotes').addEventListener('change', renderEffect);
+  $('noteSelect').addEventListener('change', event => { if (event.target.value) selectEvent(event.target.value); });
+  $('downloadButton').addEventListener('click',()=>{if(!bundle)return;const blob=new Blob([JSON.stringify($('showNotes').checked ? bundle : {...bundle, presentation:{chapters:[], annotations:[]}},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=`${bundle.run.id.replace(/[^a-z0-9_-]/gi,'_')}${$('showNotes').checked ? '' : '-evidence-only'}.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+  $('guidedButton').addEventListener('click',()=>setMode('guided'));$('allButton').addEventListener('click',()=>setMode('all'));
+  $('previousButton').addEventListener('click',()=>step(-1));$('nextButton').addEventListener('click',()=>step(1));
+  $('eventSlider').addEventListener('input',event=>{const target=visibleEvents()[Number(event.target.value)];if(target)selectEvent(target.id);});
+  $('laneSelect').addEventListener('change',event=>setLane(event.target.value));
+  $('previousStateButton').addEventListener('click',()=>{if(previousSnapshot(currentSnapshot())){statePhase='previous';focusedObject=null;objectTrail=[];render();}});
+  $('selectedStateButton').addEventListener('click',()=>{statePhase='selected';focusedObject=null;objectTrail=[];render();});
+  for(const [name,id]of [['changes','changesTab'],['raw','rawTab']])$(id).addEventListener('click',()=>{tab=name;renderEffect();});
+  $('supportButton').addEventListener('click',()=>showSupport(true));$('closeSupport').addEventListener('click',()=>showSupport(false));
+  $('supportModal').addEventListener('click',event=>{if(event.target===$('supportModal'))showSupport(false);});
+  document.addEventListener('click',event=>{
+    const target=event.target;
+    const jump=target.closest('[data-event]');if(jump){selectEvent(jump.dataset.event);return;}
+    const chapter=target.closest('[data-chapter]');if(chapter){const item=bundle.presentation?.chapters?.find(c=>c.id===chapter.dataset.chapter),first=item?.eventIds?.find(id=>index.eventsById.has(id));if(first)selectEvent(first);return;}
+    const file=target.closest('[data-source]');if(file){selectedSource=file.dataset.source;historyLine=null;renderSource();return;}
+    const line=target.closest('[data-inspect-line]');if(line){historyLine={sourceId:selectedSource,line:Number(line.dataset.inspectLine)};$('lineHistoryDetails').open=true;renderLineHistory();return;}
+    const value=target.closest('[data-value]');if(value){historyName=value.dataset.value;const binding=shownSnapshot()?.values.find(b=>b.name===historyName);if(binding?.value.kind==='ref'){focusedObject=binding.value.objectId;objectTrail=[focusedObject];renderObjects();}renderValues();return;}
+    const object=target.closest('[data-object]');if(object){focusedObject=object.dataset.object;objectTrail=[...objectTrail.slice(-8),focusedObject];renderObjects();return;}
+    if(target.closest('[data-object-reset]')){focusedObject=null;objectTrail=[];renderObjects();return;}
+    if(target.closest('[data-close-history]')){historyName=null;renderValues();}
+  });
+  document.addEventListener('keydown',event=>{
+    if(!$('supportModal').hidden){if(event.key==='Escape')showSupport(false);if(event.key==='Tab'){const items=[...$('supportModal').querySelectorAll('button:not(:disabled),a[href],input')];if(items.length){const first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}}return;}
+    if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+    if(event.key==='ArrowLeft'){event.preventDefault();step(-1);}else if(event.key==='ArrowRight'){event.preventDefault();step(1);}
+  });
+  window.executionLab={loadBundle,selectEvent,setMode,setLane,getState:()=>({selectedEventId:selectedId,selectedId,selectedSource,mode,lane,statePhase,historyName,focusedObject}),getBundle:()=>bundle,getViewModel,catalog:()=>catalog.map(item=>({id:item.id,title:item.title})),showSupport};
+  window.executionLab.ready=catalog.length?loadBundle(catalog[0].bundle,{catalogId:catalog[0].id}):Promise.resolve({ok:false,errors:['No embedded recordings']});
+  if(!catalog.length)error('No embedded recordings. Open a recording JSON file to begin.');
+})();
+</script>
+</body>
+</html>
