@@ -1,0 +1,14 @@
+{
+  "name": "pycharm-debugger-tools",
+  "owner": {
+    "name": "PyCharm Debugger MCP contributors"
+  },
+  "plugins": [
+    {
+      "name": "pycharm-debugger",
+      "source": "./",
+      "description": "PyCharm recording, playback and usage help."
+    }
+  ],
+  "description": "Agent skills for PyCharm debugger recording and playback."
+}

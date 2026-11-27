@@ -6,6 +6,32 @@ It drives the same `XDebugSession` the UI drives. Breakpoints appear in the gutt
 in the Watches panel, and a step taken over MCP moves the editor the same way clicking Step Over
 does. There is no separate debug adapter and no desktop automation.
 
+## Ask for a debugger prompt
+
+Install the agent plugin once to use its namespaced help command. In **Claude Code**:
+
+```text
+/plugin marketplace add ivorpad/pycharm-debugger-mcp
+/plugin install pycharm-debugger@pycharm-debugger-tools
+/reload-plugins
+/pycharm-debugger:help How do I record "Checkout smoke" and explain why a payment was retried?
+```
+
+For **Codex**, install from the terminal:
+
+```sh
+codex plugin marketplace add ivorpad/pycharm-debugger-mcp
+codex plugin add pycharm-debugger@pycharm-debugger-tools
+```
+
+Then enter this in a new Codex conversation:
+
+```text
+$pycharm-debugger:help How do I replay yesterday’s bundle.json without running checkout again?
+```
+
+Everything after `help` is one question. Omit it for example prompts, or include a script path, saved configuration name or recording. Help returns a prompt you can use when you’re ready to run the task. With the standalone skill archive, use `$pycharm-debugger help` followed by the same question.
+
 ## Distributable agent skill
 
 Download [pycharm-debugger.skill](dist/pycharm-debugger.skill) or copy the [skill directory](skills/pycharm-debugger) into your agent’s skills folder. The archive is a ZIP containing the same directory. It includes the PyCharm plugin ZIP, full playback viewer template, OpenAPI explanation schema, and scripts to annotate and render a recording. Open the plugin ZIP through PyCharm’s **Install Plugin from Disk** when you need live debugging.
