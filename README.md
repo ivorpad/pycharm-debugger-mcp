@@ -38,6 +38,7 @@ Everything after `help` is one question. Omit it for example prompts, or include
 | `/pycharm-debugger:replay "reports/checkout run.json"` | Open the saved execution for stepping. |
 | `/pycharm-debugger:explain bundle.json Why did the retry succeed?` | Answer the question and add cited notes above the relevant source. |
 | `/pycharm-debugger:setup No recording for this run` | Check the IDE connection and recording setup. |
+| `/pycharm-debugger:dap orders.py stop at orders.py:3` | Detect the project Python, prepare debugpy, attach and verify the paused source line. `:dab` is an alias. |
 | `/pycharm-debugger:compare bundle.json 195 251` | Compare the two saved events. You can append a question to focus the comparison. |
 
 In Codex, use the same commands with a leading `$`, for example `$pycharm-debugger:compare bundle.json 195 251`. With the standalone archive, put a space between the skill and the action, as in `$pycharm-debugger compare bundle.json 195 251`.
@@ -113,6 +114,8 @@ For a new server, supply the IDE hostname as seen from the target and the target
 After server startup, run your prepared launcher in the target. If you need to prepare one, follow the returned `clientSetup` call for the matching client package, installation commands and a Python snippet using your endpoint. Follow `next` for the IDE session status. If startup is slow or a call times out, the returned status call checks progress without launching a second process.
 
 ### Attach to a DAP target
+
+Use the [DAP agent workflow](skills/pycharm-debugger/references/dap.md) for setup and verified attachment, including pyenv selection and existing container endpoints. For direct MCP use, follow the steps below.
 
 Start the target with its own Python interpreter. For example, run `python -m debugpy --listen 127.0.0.1:5678 --wait-for-client main.py` for a local script. If that interpreter lacks debugpy, install the `debugpy` package in the target environment.
 

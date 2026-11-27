@@ -11,6 +11,8 @@ For a standalone invocation beginning with `help`, use the rest of the message a
 
 When a standalone invocation starts with `record`, `replay`, `explain`, `setup` or `compare`, use the matching [action](references/actions.md) and pass the rest of the user’s message to it.
 
+For `dap` or its `dab` alias, use the [live DAP setup and verification workflow](references/dap.md).
+
 ## Explain a recording
 
 1. Inspect the relevant events and their captured source. To read a saved bundle locally, run `python3 scripts/read_events.py bundle.json --event 194 --event 195` with IDs from that run, or page with `--offset 0 --limit 20`. Commands here use paths relative to the skill folder. Use absolute paths for the user’s files.

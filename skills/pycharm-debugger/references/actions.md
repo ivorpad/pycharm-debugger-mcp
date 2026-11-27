@@ -29,3 +29,7 @@ python3 read_events.py "$BUNDLE" --event "$FIRST_ID" --event "$SECOND_ID"
 Identify each observation by event ID, file, line and phase when available. Compare values by binding name and scope within the same frame invocation and thread. Across frames, describe the call or return relationship if the evidence establishes one. Label an absent binding as uncaptured at that observation. If either event has no snapshot, compare the event payloads that exist. When a requested ID is missing, identify it so the user can choose a recorded event.
 
 Lead with the difference that answers the question. Cite both IDs, and inspect intermediate events if you need to explain how a change happened. A displayed value at a `before` line precedes that line’s execution. This comparison reads the saved bundle without changing it.
+
+## DAP
+
+For `dap` or `dab`, follow [live DAP setup and breakpoint verification](dap.md).
