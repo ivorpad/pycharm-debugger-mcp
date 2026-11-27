@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "local.pycharmdebugger"
-version = "0.1.9"
+version = "0.1.12"
 
 repositories {
     mavenCentral()
@@ -18,6 +18,7 @@ dependencies {
         val sdkPath = providers.gradleProperty("pycharmPath").orNull
         if (sdkPath == null) pycharm("2026.3.0.1") else local(sdkPath)
         bundledPlugin("com.intellij.mcpServer")
+        bundledPlugin("PythonCore")
         bundledModules("intellij.platform.debugger", "intellij.platform.debugger.impl",
             "intellij.platform.debugger.impl.rpc", "intellij.platform.debugger.impl.shared", "intellij.platform.debugger.impl.ui")
     }

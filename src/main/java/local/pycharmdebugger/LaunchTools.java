@@ -2,6 +2,7 @@ package local.pycharmdebugger;
 
 import com.intellij.execution.ExecutionException;
 import com.intellij.execution.PsiLocation;
+import com.intellij.execution.process.ProcessHandler;
 import com.intellij.execution.actions.ConfigurationContext;
 import com.intellij.execution.ExecutionManager;
 import com.intellij.execution.ExecutionTargetManager;
@@ -42,6 +43,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import static local.pycharmdebugger.DebuggerToolsProvider.*;
 
@@ -83,7 +85,7 @@ final class LaunchTools {
                 });
     }
 
-    static RunnerAndConfigurationSettings fromFile(Project project, JsonObject args) {
+    static com.intellij.openapi.vfs.VirtualFile projectFile(Project project, JsonObject args) {
         Path path = Path.of(string(args, "filePath"));
         if (!path.isAbsolute()) {
             if (project.getBasePath() == null) throw new IllegalArgumentException("Supply an absolute project file path.");
@@ -92,8 +94,13 @@ final class LaunchTools {
         var file = LocalFileSystem.getInstance().findFileByNioFile(path.normalize());
         if (file == null || file.isDirectory() || !ProjectFileIndex.getInstance(project).isInContent(file))
             throw new IllegalArgumentException("File is outside this project's content or does not exist: " + path);
+        return file;
+    }
+
+    static RunnerAndConfigurationSettings fromFile(Project project, JsonObject args) {
+        var file = projectFile(project, args);
         var psi = PsiManager.getInstance(project).findFile(file);
-        if (psi == null) throw new IllegalArgumentException("PyCharm cannot resolve a run target in " + path);
+        if (psi == null) throw new IllegalArgumentException("PyCharm cannot resolve a run target in " + file.getPath());
         com.intellij.psi.PsiElement element = psi;
         if (args.containsKey("line")) {
             var doc = FileDocumentManager.getInstance().getDocument(file);
@@ -209,6 +216,15 @@ final class LaunchTools {
     }
 
     static void start(Project project, RunnerAndConfigurationSettings settings, CompletableFuture<JsonObject> out) {
+        start(project, settings, out, null);
+    }
+
+    static void start(Project project, RunnerAndConfigurationSettings settings, CompletableFuture<JsonObject> out, ProgramRunner<?> recordingRunner) {
+        start(project, settings, out, recordingRunner, null);
+    }
+
+    static void start(Project project, RunnerAndConfigurationSettings settings, CompletableFuture<JsonObject> out,
+                      ProgramRunner<?> recordingRunner, Consumer<ProcessHandler> onStarted) {
         var sessions = matching(project, settings);
         if (!sessions.isEmpty()) {
             out.complete(object("outcome", "already_active", "sessionIds", sessions.stream().map(DebuggerToolsProvider::sessionId).toList()));
@@ -227,7 +243,9 @@ final class LaunchTools {
             throw new IllegalStateException("No Debug runner for " + settings.getName() + " (" + settings.getType().getDisplayName() + "). Check the IDE plugin for this configuration type.");
         try {
             settings.checkSettings(debug);
-            var env = ExecutionEnvironmentBuilder.create(debug, settings).activeTarget().build();
+            var builder = ExecutionEnvironmentBuilder.create(debug, settings).activeTarget();
+            if (recordingRunner != null) builder.runnerAndSettings(recordingRunner, settings);
+            var env = builder.build();
             if (!ExecutionTargetManager.canRun(env)) throw new IllegalStateException("The active execution target cannot debug " + settings.getName());
             if (ExecutionManager.getInstance(project).isStarting(env)) {
                 out.complete(object("outcome", "starting", "configurationName", settings.getName()));
@@ -236,7 +254,11 @@ final class LaunchTools {
             var attempt = new CompletableFuture<JsonObject>();
             attempts.put(id, attempt);
             env.assignNewExecutionId();
-            run(settings, env, attempt);
+            run(settings, env, attempt, onStarted);
+            if (onStarted != null) {
+                attempt.whenComplete((v, e) -> ApplicationManager.getApplication().invokeLater(() ->
+                        project.getUserData(LAUNCHES).remove(id, attempt)));
+            }
             attempt.copy().completeOnTimeout(object("outcome", "starting", "executionId", env.getExecutionId(), "configurationName", settings.getName()),
                     5, TimeUnit.SECONDS).thenAccept(out::complete);
         } catch (ExecutionException | RuntimeConfigurationException e) {
@@ -245,16 +267,18 @@ final class LaunchTools {
     }
 
     private static void run(RunnerAndConfigurationSettings settings, ExecutionEnvironment env,
-                            CompletableFuture<JsonObject> attempt) {
+                            CompletableFuture<JsonObject> attempt, Consumer<ProcessHandler> onStarted) {
         var callback = new ProgramRunner.Callback() {
             @Override public void processStarted(RunContentDescriptor descriptor) {
                 var handler = descriptor == null ? null : descriptor.getProcessHandler();
+                if (onStarted != null) onStarted.accept(handler);
                 String state = handler == null ? "failed" : handler.isProcessTerminated() ? "exited" : "started";
                 attempt.complete(object("outcome", state, "configurationName", settings.getName(), "executionId", env.getExecutionId(),
                         "exitCode", handler == null ? null : handler.getExitCode()));
             }
             @Override public void processNotStarted() { processNotStarted(null); }
             @Override public void processNotStarted(Throwable error) {
+                if (onStarted != null) onStarted.accept(null);
                 attempt.complete(object("outcome", "failed", "configurationName", settings.getName(), "executionId", env.getExecutionId(),
                         "error", error == null ? "IDE launch cancelled or failed" : error.toString()));
             }

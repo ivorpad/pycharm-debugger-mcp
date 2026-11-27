@@ -30,7 +30,7 @@ Rendering uses Python 3 and Node.js. The first build fetches the pinned Handleba
 src/main/java/local/pycharmdebugger/DebuggerToolsProvider.java   debugger tools
 src/main/resources/META-INF/plugin.xml                           plugin descriptor
 build.gradle.kts  settings.gradle.kts  gradle/  gradlew          Gradle build
-dist/pycharm-debugger-mcp-0.1.9.zip                              installable plugin
+dist/pycharm-debugger-mcp-0.1.12.zip                              installable plugin
 ```
 
 Tool and parameter descriptions are in English. Code comments and error messages are still in Spanish.
@@ -50,9 +50,9 @@ The build writes the installable ZIP to `dist/`. To compile against a local PyCh
 
 ## Install
 
-Open **Settings → Plugins → ⚙ → Install Plugin from Disk…** and select [pycharm-debugger-mcp-0.1.9.zip](dist/pycharm-debugger-mcp-0.1.9.zip). Enable the bundled MCP Server and restart PyCharm if prompted.
+Open **Settings → Plugins → ⚙ → Install Plugin from Disk…** and select [pycharm-debugger-mcp-0.1.12.zip](dist/pycharm-debugger-mcp-0.1.12.zip). Enable the bundled MCP Server and restart PyCharm if prompted.
 
-After the restart the tools show up in the MCP server's catalog under the `Debugger` category.
+Search Settings for **MCP Server**, enable the server and copy its endpoint into your MCP client. Confirm the catalog lists `debugger_playback`. The [capture guide](skills/pycharm-debugger/references/pycharm.md) covers checking the endpoint with mcporter and assigning the project interpreter.
 
 ## Quick start
 
@@ -66,6 +66,7 @@ Pick a returned `tool` and pass its `arguments` unchanged. The arguments include
 
 | Goal | Arguments to `debugger_setup` |
 | --- | --- |
+| Record a local file with Argument Origin 0.4.5 or later | `{"mode":"record","filePath":"src/main.py"}` |
 | Debug a local file with its PyCharm interpreter | `{"filePath":"src/main.py"}` |
 | Attach to debugpy listening on a local or published container port | `{"mode":"dap","port":5678,"installRunner":true}` |
 | Start the project's existing pydevd server | `{"mode":"pydevd"}` |
@@ -102,6 +103,7 @@ an omitted `sessionId` is an error rather than a guess.
 | `debugger_evaluate` | `expression` | Evaluates in the selected paused frame |
 | `debugger_breakpoint` | `action`, `filePath`, `line` | Adds or removes a line breakpoint, with an optional `condition` |
 | `debugger_watch` | `action` | `add` / `remove` / `list` against the real Watches panel |
+| `debugger_playback` | `action` | Records a local script, reads its observed steps, attaches English explanations, or opens playback in the IDE |
 | `debugger_origin` | `name`, `action` | Recorded local pydevd sessions only. Monitors changes or reads origin and history |
 
 `debugger_configurations`, `debugger_status` and `debugger_stack` are annotated read-only. The other tools are annotated
@@ -169,9 +171,33 @@ false and `debugger_watch` fails. A Watch added here is a real Watch, re-evaluat
 at every pause and visible to whoever is sitting in front of the IDE. `add` is idempotent: an
 expression already in the panel is left alone rather than duplicated.
 
+### Execution playback
+
+Select a Python script configuration in PyCharm and choose **Run → Record Execution Playback**. The plugin runs a copy of that configuration with pydevd and opens the recording in an editor tab when the process exits. Breakpoints still work. Resume to let the script finish. Playback requires a local, GIL-enabled CPython 3.12–3.15 interpreter.
+
+Use **Next**, **Previous**, the slider or the arrow keys to move through every recorded event. Select a local name to see its observed values during that call. The two value columns show the preview at the selected step and at the next event in the same invocation. A caller’s interval can include work performed by its callees.
+
+With MCP, call `debugger_playback` with these arguments, substituting your script and the returned run ID.
+
+| Action | Arguments |
+| --- | --- |
+| Record the script | `{"action":"record","filePath":"main.py"}` |
+| Read events and source lines | `{"action":"read","runId":"…","offset":0,"limit":20}` |
+| Attach an explanation to an observed event | `{"action":"explain","runId":"…","eventId":12,"text":"The caller received the receipt saved by the first payment attempt."}` |
+| Open the latest annotated playback in PyCharm | `{"action":"open","runId":"…"}` |
+| Export both Execution Lab bundles and the offline viewer | `{"action":"export","runId":"…"}` |
+
+For a saved configuration, use `configurationName` in place of `filePath`. Follow `nextOffset` to read further pages. The viewer includes English descriptions derived from the recorded events. An MCP client can supply its own prose after reading the evidence. Clear **Show explanations** to inspect the same event, source and values without commentary.
+
+With the playback tab selected, **Run → Export Playback to Execution Lab** opens the exported viewer. Pick an **Explained step** and toggle **Show explanations** to compare the same event with and without its note. MCP returns `bundlePath`, `evidenceOnlyPath`, and `htmlPath`. Each export saves a new copy. The two protocol 1.0 JSON files contain identical run, source and event data. The evidence-only file has an empty annotation list. Exports of older recordings reconstruct source text from the saved lines and identify that limitation in the bundle.
+
+The recorder observes Python code under the project root in the launched process, including repeated lines, calls, returns, yields and exception unwinding. It captures source text from disk on first observation of a file. Native code and child processes are outside the recording. String and collection previews are bounded. Custom objects are opaque, with ordinary instance fields shown for `self`. `ARG_ORIGIN_VALUES=redacted` hides value previews. The HTML includes source code. A forced kill can leave an unfinished recording.
+
+The `htmlPath` returned by MCP points to a standalone, offline page in PyCharm’s system directory. Each run has its own folder. Copy the HTML to keep it across IDE cache cleanup. Stepping through a saved run never executes the script again.
+
 ### Argument Origin
 
-The `debugger_origin` tool is registered only when the Argument Origin plugin is enabled. Install Argument Origin 0.4.3 or later. Select the **pydevd** backend in PyCharm and launch a local script using GIL-enabled CPython 3.12–3.15. With MCP, pass the script’s `filePath` to `debugger_setup`. DAP/debugpy and Python Debug Server attach sessions do not record provenance. In a paused frame, call `debugger_origin` with the local `name` and `action=watch_once`, then resume using `debugger_control`. The monitor disarms after the first change. Call `watch_status` after pausing to inspect `armed` and `last_hit`, or `unwatch` to cancel. Another breakpoint may pause first. One frame can monitor one local at a time, and its monitor ends when the frame exits.
+The `debugger_origin` tool is registered only when the Argument Origin plugin is enabled. Install Argument Origin 0.4.5 or later. Pass `mode=record` and the script’s `filePath` or saved `configurationName` to `debugger_setup`. Setup checks the local interpreter for GIL-enabled CPython 3.12–3.15 and uses pydevd for this launch. For ordinary Debug launches, open PyCharm Settings, search for **Python Debugger**, and select **pydevd**. DAP/debugpy and Python Debug Server attach sessions do not record provenance. In a paused frame, call `debugger_origin` with the local `name` and `action=watch_once`, then resume using `debugger_control`. The monitor disarms after the first change. Call `watch_status` after pausing to inspect `armed` and `last_hit`, or `unwatch` to cancel. Another breakpoint may pause first. One frame can monitor one local at a time, and its monitor ends when the frame exits.
 
 Use `action=trace` or `action=history` for recorded events. Results are paged using `offset` and `limit` (1–50, default 20), with `total` and `nextOffset` in the response. Set `detail=true` to retrieve full event information for a page. For history, `changesOnly=true` omits equal assignments and initial arguments. Each history row has an `eventId`, assignment location and recognized producer. Pass that ID to `action=trace` to expand that retained assignment’s producer chain. Events may expire. The recorder’s retention and redaction settings apply.
 

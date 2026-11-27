@@ -28,7 +28,7 @@ final class SetupTool {
     private static final String NAME = "debugger_setup";
     private static final String DEFAULT_SERVER = "Python Debug Server (MCP)";
     private static final String SCHEMA = """
-            "mode":{"type":"string","enum":["pydevd","dap","client","status"],"description":"dap attaches to a listening debugpy endpoint. pydevd starts a Python Debug Server. For Argument Origin provenance, select pydevd in PyCharm and launch a local script with filePath. Both attach modes lack recording. client shows target-side instructions. status checks a named launch without starting it."},
+            "mode":{"type":"string","enum":["record","pydevd","dap","client","status"],"description":"dap attaches to a listening debugpy endpoint. pydevd starts a Python Debug Server. record checks the interpreter and launches a local filePath or configurationName with Argument Origin and pydevd. Both attach modes lack recording. client shows target-side instructions. status checks a named launch without starting it."},
             "configurationName":{"type":"string","description":"Exact saved configuration, or a name for a new pydevd server."},
             "filePath":{"type":"string","description":"Project file to debug, relative to the project or absolute."},
             "line":{"type":"integer","minimum":1,"description":"Optional runnable location in filePath (1-based)."},
@@ -40,7 +40,7 @@ final class SetupTool {
             """;
 
     static McpTool tool() {
-        return DebuggerToolsProvider.tool(NAME, "Start here for debugger setup. Call with the open projectPath for choices ({} if the client supplies the project), give filePath or configurationName to launch directly, mode=dap to create or start an Attach to DAP configuration, or mode=pydevd to reuse or create and start a Python Debug Server. Follow the returned tool calls.", SCHEMA, Set.of(), false, SetupTool::setup);
+        return DebuggerToolsProvider.tool(NAME, "Start here for debugger setup. Call with the open projectPath for choices ({} if the client supplies the project), give filePath or configurationName to launch directly, mode=dap to create or start an Attach to DAP configuration, mode=record for a checked Argument Origin launch, or mode=pydevd to reuse or create and start a Python Debug Server. For a step-by-step playback of a local script, call debugger_playback with action=record and filePath. Follow the returned tool calls.", SCHEMA, Set.of(), false, SetupTool::setup);
     }
 
     static JsonObject with(JsonObject args, JsonObject changes) {
@@ -73,7 +73,13 @@ final class SetupTool {
         if (args.containsKey("installRunner") || args.containsKey("start")) throw new IllegalArgumentException("installRunner and start require mode=dap.");
         if (hasEndpoint && !"pydevd".equals(mode)) throw new IllegalArgumentException("Use mode=pydevd or mode=dap to specify connection settings.");
         if (args.containsKey("line") && !args.containsKey("filePath")) throw new IllegalArgumentException("line requires filePath.");
-        if (args.containsKey("filePath")) {
+        if ("record".equals(mode)) {
+            if (args.containsKey("filePath") == (name != null))
+                throw new IllegalArgumentException("Use mode=record with filePath or configurationName.");
+            var settings = name == null ? LaunchTools.fromFile(p, args) : LaunchTools.named(p, name);
+            if (settings == null) throw new IllegalArgumentException("Unknown configuration " + name);
+            RecordingLaunch.start(p, settings, out);
+        } else if (args.containsKey("filePath")) {
             if (name != null || mode != null) throw new IllegalArgumentException("Choose a file or a server/configuration.");
             launch(p, LaunchTools.fromFile(p, args), out);
         } else if ("status".equals(mode)) {
@@ -106,7 +112,10 @@ final class SetupTool {
         for (var s : configs.stream().limit(5).toList()) choices.add(call(p, NAME, object("configurationName", s.getName())));
         var file = Arrays.stream(FileEditorManager.getInstance(p).getSelectedFiles())
                 .filter(f -> "py".equalsIgnoreCase(f.getExtension()) && ProjectFileIndex.getInstance(p).isInContent(f)).findFirst();
-        file.ifPresent(f -> choices.add(call(p, NAME, object("filePath", f.getPath()))));
+        file.ifPresent(f -> {
+            choices.add(call(p, NAME, object("filePath", f.getPath())));
+            if (RecordingLaunch.available()) choices.add(call(p, NAME, object("mode", "record", "filePath", f.getPath())));
+        });
         if (file.isEmpty() && configs.isEmpty() && p.getBasePath() != null) {
             var root = LocalFileSystem.getInstance().findFileByPath(p.getBasePath());
             if (root != null) {

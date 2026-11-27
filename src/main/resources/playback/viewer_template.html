@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Execution playback</title>
+<style>
+:root {
+  --paper: #f5f4ee; --surface: #fffefa; --ink: #202c2a; --muted: #59675f;
+  --line: #dbdfd6; --teal: #176859; --teal-soft: #e4f0e8; --code: #192825;
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 var(--sans) }
+button, input { font: inherit; accent-color: var(--teal) }
+button { cursor: pointer }
+button:disabled { cursor: default; opacity: .45 }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px }
+.app { padding: 24px; max-width: 1650px; margin: auto }
+.topline, .toolbar, .range-wrap { display: flex; align-items: center; gap: 12px }
+.topline { justify-content: space-between }
+h1, h2, p { margin: 0 }
+h1 { font-size: 28px }
+h2 { font-size: 15px }
+.subtitle, .muted, .position { color: var(--muted) }
+.toolbar { padding: 14px 0; flex-wrap: wrap }
+.subtle-button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 5px 10px }
+.range-wrap { flex: 1; min-width: 150px }
+.range-wrap input { flex: 1; min-width: 40px }
+.layout { display: grid; grid-template-columns: minmax(170px,.72fr) minmax(320px,2fr) minmax(210px,1fr); gap: 14px; align-items: start }
+.stage, .right-column { min-width: 0 }
+.panel { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden }
+.panel-heading, .source-bar { padding: 10px 14px; border-bottom: 1px solid var(--line) }
+.trace-list { padding: 8px; max-height: 64vh; overflow: auto }
+.trace-list button { display: block; width: 100%; background: transparent; text-align: left; color: var(--ink); padding: 5px 8px; border: 0; border-radius: 4px; overflow-wrap: anywhere }
+.trace-list button[aria-current="step"] { background: var(--teal-soft); color: var(--teal); font-weight: 650 }
+.source-bar { font: 13px var(--mono); overflow-wrap: anywhere }
+.source-scroll { position: relative; height: min(56vh,520px); min-height: 180px; overflow: auto; background: var(--code); color: #e5eee6 }
+#source { min-width: max-content; padding: 8px 0 }
+.source-line { white-space: pre; font: 13px/1.75 var(--mono); padding-right: 12px }
+.source-line.current { background: #245547; box-shadow: inset 3px 0 #93d6bb }
+.line-number { color: #9eafa8; display: inline-block; width: 4em; padding-right: 1em; text-align: right; user-select: none }
+.effect-panel { margin-top: 12px; padding: 15px; overflow-wrap: anywhere }
+.event-origin { font: 12px var(--mono); color: var(--teal) }
+.event-title { margin: 5px 0 8px; font-size: 18px }
+#explanation { margin-bottom: 12px }
+#annotation { margin-top: 12px; border-left: 3px solid var(--teal); padding-left: 10px }
+#note { white-space: pre-wrap }
+.locals { padding: 8px 12px; overflow: auto; max-height: 72vh }
+.locals table { width: 100%; border-collapse: collapse; font: 12px var(--mono) }
+.locals th, .locals td { padding: 5px 3px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere }
+.locals td { white-space: pre-wrap }
+.link { padding: 0; border: 0; color: var(--teal); background: none; text-align: left; font: inherit; text-decoration: underline }
+.inspector { padding: 10px 14px; border-top: 1px solid var(--line) }
+.inspector button { display: block; margin: 4px 0 }
+#history { max-height: 160px; overflow: auto }
+.muted { margin-top: 8px; font-size: 12px }
+[hidden] { display: none !important }
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(150px,1fr) minmax(0,3fr) }
+  .right-column { grid-column: 2 }
+}
+@media (max-width: 680px) {
+  .app { padding: 12px }
+  .layout { display: flex; flex-direction: column; align-items: stretch }
+  .trace-list { max-height: 130px }
+}
+</style></head>
+<body><main class="app">
+<header class="topline"><div><h1 id="title">Execution playback</h1><p class="subtitle" id="summary"></p></div>
+<label><input type="checkbox" id="explain" checked> Show explanations</label></header>
+<section class="toolbar" aria-label="Playback">
+<button class="subtle-button" id="prev">← Previous</button><button class="subtle-button" id="next">Next →</button>
+<div class="range-wrap"><input type="range" id="slider" min="1" aria-label="Recorded step"><span class="position" id="position"></span></div></section>
+<div class="layout"><nav class="panel journey-panel" aria-label="Recorded events"><div class="panel-heading"><h2>Execution steps</h2></div><div class="trace-list" id="timeline"></div><div class="inspector" id="guides" hidden><h2>Explained steps</h2><div id="guideLinks"></div></div></nav>
+<div class="stage"><section class="panel source-panel"><div class="source-bar"><span class="file-tab active" id="file"></span></div>
+<div class="source-scroll" id="scroll"><div id="source"></div></div></section>
+<section class="panel effect-panel"><div class="event-origin" id="location"></div><h2 class="event-title" id="heading"></h2>
+<div id="explanation"><p id="prose"></p><div id="annotation" hidden><strong>Explanation from your MCP client</strong><p id="note"></p></div></div>
+<button class="subtle-button" id="caller">Caller</button> <button class="subtle-button" id="earlier">Previous event on this line</button>
+</section></div>
+<aside class="right-column"><section class="panel"><div class="panel-heading"><h2>Local values</h2></div><div class="locals">
+<table><thead><tr><th>Name</th><th>At step</th><th>Next in call</th></tr></thead><tbody id="values"></tbody></table><p class="muted">Collection and string previews are bounded.</p></div>
+<div class="inspector" id="historyPanel" hidden><h2 id="historyName"></h2><div id="history"></div></div>
+<div class="inspector"><h2>Call stack</h2><div id="stack"></div></div></section></aside></div></main>
+<script type="application/json" id="notes">{}</script>
+<script type="application/json" id="execution-data">__EXECUTION_DATA__</script>
+<script>
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const {recording, events} = JSON.parse(el('execution-data').textContent);
+  const notes = JSON.parse(el('notes').textContent);
+  const previousLine = new Map(), nextInCall = new Map(), entry = new Map();
+  const latestLine = new Map(), latestCall = new Map(), calls = new Map();
+  for (const event of events) {
+    const key = JSON.stringify([event.file, event.line]);
+    previousLine.set(event.id, latestLine.get(key));
+    latestLine.set(key, event.id);
+    if (latestCall.has(event.call)) nextInCall.set(latestCall.get(event.call), event);
+    latestCall.set(event.call, event.id);
+    if (!entry.has(event.call)) {
+      entry.set(event.call, event.id);
+      calls.set(event.call, []);
+    }
+    calls.get(event.call).push(event);
+  }
+  let current = 1, shownFile, highlight, historyCall;
+  const element = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  function jumpButton(label, id) {
+    const button = element('button', label, 'link');
+    button.onclick = () => show(id);
+    return button;
+  }
+  const noteIds = Object.keys(notes).map(Number).filter(id => events[id - 1]);
+  for (const id of noteIds) {
+    const note = notes[id];
+    el('guideLinks').append(jumpButton('#' + id + ' · ' + (note.length > 84 ? note.slice(0, 81) + '…' : note), id));
+  }
+  function explanations() {
+    el('explanation').hidden = !el('explain').checked;
+    el('guides').hidden = !el('explain').checked || !noteIds.length;
+  }
+  function valueHistory(event, name) {
+    historyCall = event.call;
+    el('historyPanel').hidden = false;
+    el('historyName').textContent = name + ' · observations in call ' + event.call;
+    const history = el('history');
+    history.replaceChildren();
+    let last, bound = false;
+    for (const step of calls.get(event.call)) {
+      const present = Object.hasOwn(step.locals, name);
+      const value = present ? step.locals[name] : '〈unbound〉';
+      if (present !== bound || present && value !== last)
+        history.append(jumpButton('#' + step.id + ' · ' + value, step.id));
+      last = value;
+      bound = present;
+    }
+  }
+  function source(event) {
+    if (shownFile !== event.file) {
+      shownFile = event.file;
+      el('file').textContent = event.file;
+      const lines = recording.sources[event.file];
+      el('source').replaceChildren();
+      (lines.length ? lines : ['Source unavailable']).forEach((code, i) => {
+        const row = element('div', '', 'source-line');
+        row.append(element('span', i + 1, 'line-number'), element('span', code || ' ', 'source-text'));
+        el('source').append(row);
+      });
+    }
+    highlight?.classList.remove('current');
+    highlight = el('source').children[event.line - 1];
+    if (highlight) {
+      highlight.classList.add('current');
+      const panel = el('scroll'), top = highlight.offsetTop;
+      if (top < panel.scrollTop || top + highlight.offsetHeight > panel.scrollTop + panel.clientHeight)
+        panel.scrollTop = Math.max(0, top - panel.clientHeight / 2);
+    }
+  }
+  const location = event => event.file + (event.line > 0 ? ':' + event.line : ' · module entry');
+  function describe(event, changes, following) {
+    switch (event.kind) {
+      case 'call': return event.function === '<module>' ? 'Python began running this module.' : 'Python entered ' + event.function + '.';
+      case 'return': return event.function + ' returned ' + event.value + '.';
+      case 'yield': return event.function + ' yielded ' + event.value + ' and suspended.';
+      case 'resume': return 'Python resumed this suspended call.';
+      case 'throw': return 'Python resumed this call with ' + event.exception + '.';
+      case 'exception': return 'Python raised ' + event.exception + ' here.';
+      case 'unwind': return event.exception + ' left this call.';
+      default: {
+        if (changes.length) return 'By the next recorded point in this call, ' + changes.join(', ') + '.';
+        const child = events[event.id];
+        if (child?.kind === 'call' && child.parent === event.call) return 'This line called ' + child.function + '.';
+        if (following?.kind === 'return') return event.function + ' returned ' + following.value + '.';
+        if (following?.kind === 'exception') return 'This line raised ' + following.exception + '.';
+        return following ? 'Python continued to ' + location(following) + ' in this call.' : 'Python reached this line.';
+      }
+    }
+  }
+  function show(id) {
+    const event = events[id - 1];
+    if (!event) return;
+    current = id;
+    el('slider').value = id;
+    el('position').textContent = id + ' / ' + events.length;
+    el('prev').disabled = id === 1;
+    el('next').disabled = id === events.length;
+    const first = Math.max(1, Math.min(id - 10, events.length - 20));
+    el('timeline').replaceChildren(...events.slice(first - 1, first + 20).map(step => {
+      const button = element('button', '#' + step.id + '  ' + step.kind + ' · ' + location(step));
+      if (step.id === id) button.setAttribute('aria-current', 'step');
+      button.onclick = () => show(step.id);
+      return button;
+    }));
+    source(event);
+    const stack = [event.call, ...event.stack];
+    el('stack').replaceChildren(...stack.map(call => {
+      const first = events[entry.get(call) - 1];
+      return jumpButton(first.function + ' · call ' + call, first.id);
+    }));
+    if (historyCall !== event.call) {
+      el('historyPanel').hidden = true;
+    }
+    el('location').textContent = location(event) + ' · ' + event.function + ' · call ' + event.call;
+    el('heading').textContent = event.kind + (Object.hasOwn(event, 'value') ? ' · ' + event.value : event.exception ? ' · ' + event.exception : '');
+    const following = nextInCall.get(id);
+    const names = new Set([...Object.keys(event.locals), ...Object.keys(following?.locals || {})]);
+    const changes = [];
+    const read = (locals, name) => Object.hasOwn(locals, name) ? locals[name] : '〈unbound〉';
+    el('values').replaceChildren(...Array.from(names, name => {
+      const before = read(event.locals, name), after = following ? read(following.locals, name) : '—';
+      if (following && before !== after) changes.push(name + ' changed from ' + before + ' to ' + after);
+      const row = element('tr', '');
+      const heading = element('th', '');
+      const button = element('button', name, 'link');
+      button.title = 'Show observations of ' + name + ' in this call';
+      button.onclick = () => valueHistory(event, name);
+      heading.append(button);
+      row.append(heading, element('td', before), element('td', after));
+      return row;
+    }));
+    el('prose').textContent = describe(event, changes, following);
+    el('annotation').hidden = !Object.hasOwn(notes, id);
+    el('note').textContent = notes[id] || '';
+    explanations();
+    link('caller', entry.get(event.parent));
+    link('earlier', previousLine.get(id));
+  }
+  function link(name, target) {
+    el(name).disabled = !target;
+    el(name).onclick = () => show(target);
+  }
+  el('title').textContent = recording.entry;
+  el('summary').textContent = recording.outcome + ' · ' + events.length + ' events · ' + Object.keys(recording.sources).length + ' source files';
+  el('slider').max = events.length;
+  el('slider').oninput = () => show(Number(el('slider').value));
+  el('prev').onclick = () => show(current - 1);
+  el('next').onclick = () => show(current + 1);
+  el('explain').onchange = explanations;
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      show(current + (e.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
+  if (events.length) show(1);
+  else for (const key of ['prev', 'next', 'slider', 'caller', 'earlier']) el(key).disabled = true;
+})();
+</script></body></html>

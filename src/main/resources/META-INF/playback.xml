@@ -1,0 +1,13 @@
+<idea-plugin>
+  <extensions defaultExtensionNs="com.intellij">
+    <mcpServer.mcpToolsProvider implementation="local.pycharmdebugger.PlaybackTool"/>
+  </extensions>
+  <actions>
+    <action id="DebuggerMcp.RecordPlayback" class="local.pycharmdebugger.PlaybackAction" text="Record Execution Playback">
+      <add-to-group group-id="RunMenu" anchor="last"/>
+    </action>
+    <action id="DebuggerMcp.ExportPlayback" class="local.pycharmdebugger.ExportPlaybackAction" text="Export Playback to Execution Lab">
+      <add-to-group group-id="RunMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>

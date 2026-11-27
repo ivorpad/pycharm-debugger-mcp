@@ -62,7 +62,7 @@ public final class DebuggerToolsProvider implements McpToolsProvider {
         );
     }
 
-    private static final String ORIGIN_SETUP = "Select pydevd in PyCharm, launch a fresh local script with debugger_setup and filePath using GIL-enabled CPython 3.12–3.15, then pause at a breakpoint.";
+    private static final String ORIGIN_SETUP = "Call debugger_setup with mode=record and the entry script’s filePath (or its configurationName), then pause at a breakpoint. For ordinary Debug launches, open PyCharm Settings, search for Python Debugger, and select pydevd.";
 
     static McpTool originTool() {
         return tool("debugger_origin", "Requires Argument Origin and a recorded local pydevd script session. DAP/debugpy and Python Debug Server attach sessions cannot record provenance. " + ORIGIN_SETUP + " Arm a one-shot value-change pause, stop it, inspect its status, or page through a binding's recorded origin or history. A one-shot monitor disarms at its first change. Resume with debugger_control; status and history are available after the pause. Each frame supports one monitor.",
@@ -383,7 +383,7 @@ public final class DebuggerToolsProvider implements McpToolsProvider {
         final Path file;
         try { file = Files.createTempFile("argument-origin-mcp-", ".json"); }
         catch (IOException error) { throw new IllegalStateException("Cannot create Argument Origin exchange file.", error); }
-        String expression = "__import__('argument_origin').export_mcp(" + id + "," + json(name) + "," + json(action)
+        String expression = "__import__('sys').modules.get('argument_origin') and __import__('sys').modules['argument_origin'].export_mcp(" + id + "," + json(name) + "," + json(action)
             + "," + json(file.toString()) + "," + offset + "," + limit + "," + (detail ? "True" : "False")
             + "," + (eventId == null ? "None" : eventId) + "," + (changesOnly ? "True" : "False") + ")";
         evaluator.evaluate(expression, new XDebuggerEvaluator.XEvaluationCallback() {
@@ -394,7 +394,14 @@ public final class DebuggerToolsProvider implements McpToolsProvider {
             }
             @Override public void evaluated(XValue value) {
                 try {
-                    JsonElement report = Json.Default.parseToJsonElement(Files.readString(file));
+                    String text = Files.readString(file);
+                    if (text.isEmpty()) {
+                        var guidance = settings == null ? object("message", ORIGIN_SETUP)
+                                : object("next", SetupTool.call(c.project(), "debugger_setup", object("mode", "record", "configurationName", settings.getName())));
+                        out.complete(SetupTool.with(object("outcome", "no_recording", "sessionId", sessionId(s)), guidance));
+                        return;
+                    }
+                    JsonElement report = Json.Default.parseToJsonElement(text);
                     out.complete(object("sessionId", sessionId(s), "report", report));
                 } catch (Exception error) {
                     out.completeExceptionally(new IllegalStateException("Could not read the Argument Origin report.", error));
