@@ -7,6 +7,12 @@ description: Debug Python in PyCharm with automatic DAP checks and setup. Record
 
 When the user asks to debug Python live, run the [DAP workflow](references/dap.md) automatically. “Debug orders.py” or “stop at orders.py:3 and inspect quantity” is enough. First read `debugger_status` and `debugger_configurations` for the open project. Reuse the matching session, wait for an attach in progress, or use the saved configuration. If setup is missing, check the runner and target environment, configure what is needed, and continue through the requested debugging action. The explicit `dap` action follows the same workflow.
 
+For one action, use the connected debugger tool directly. For several calls, write a [JavaScript debugger program](references/programs.md) that uses the selected project, server and session. Choose tools, guards and a stopping condition for this request. Await each call and inspect its result locally before deciding whether to continue.
+
+When the user wants to watch the stepper, choose the fewest stops that explain the behavior. At each confirmed pause, collect the requested values first. Allow about one second before the next visible step as a starting pace, and leave the frame paused when the user needs to inspect it or make a decision.
+
+When the user delegates an investigation, choose what to capture before advancing: console output for prints and tracebacks, debugger reads for selected values, or a playback recording for execution history. Run without added delay until the question is answered, the search limit is reached, or an unexpected result needs judgment. If the user wants to watch and collect output, keep capture active throughout and pace the visible steps at the chosen checkpoints.
+
 For a saved execution, use the supplied bundle. For a request to record a new run, capture argument provenance or use a specifically requested backend, follow the [capture and setup guide](references/pycharm.md).
 
 For a standalone invocation beginning with `help`, use the rest of the message as the question and answer using [debugger prompt help](references/help.md). With an empty question, offer its starting prompts. A help request only calls for guidance.

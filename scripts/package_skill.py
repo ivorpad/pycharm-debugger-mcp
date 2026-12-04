@@ -16,10 +16,12 @@ def main():
     with tempfile.TemporaryDirectory(dir=ARCHIVE.parent) as scratch:
         target = Path(scratch) / ARCHIVE.name
         with ZipFile(target, "w") as archive:
-            for source in sorted(SKILL.rglob("*")):
+            sources = []
+            for directory, children, files in os.walk(SKILL):
+                children[:] = [name for name in children if not name.startswith(".") and name not in ("__pycache__", "node_modules")]
+                sources.extend(Path(directory) / name for name in children + files if not name.startswith("."))
+            for source in sorted(sources):
                 name = source.relative_to(SKILL.parent)
-                if any(part.startswith(".") or part == "__pycache__" for part in name.parts):
-                    continue
                 if source.is_symlink():
                     raise ValueError(f"Distributions require a regular file: {name}")
                 if source.is_file() and source.suffix != ".pyc":

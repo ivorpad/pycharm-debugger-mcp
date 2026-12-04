@@ -1,3 +1,6 @@
 .gradle/
 build/
 .intellijPlatform/
+.wrangler/
+__pycache__/
+skills/pycharm-debugger/node_modules/

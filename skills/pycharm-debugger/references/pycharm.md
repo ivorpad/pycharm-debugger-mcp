@@ -1,6 +1,6 @@
 # PyCharm recording and inspection
 
-For live tools, install the included [Debugger MCP 0.1.13 plugin ZIP](../assets/pycharm-debugger-mcp-0.1.13.zip) using **Settings → Plugins → Install Plugin from Disk**. Enable the bundled MCP Server in PyCharm and connect the MCP client to that IDE. This extension targets the PyCharm 2026.2.2 and 2026.3.0.1 debugger tool interfaces. Check the connected tool catalog for the operations actually available.
+For live tools, install the included [Debugger MCP 0.1.14 plugin ZIP](../assets/pycharm-debugger-mcp-0.1.14.zip) using **Settings → Plugins → Install Plugin from Disk**. Enable the bundled MCP Server in PyCharm and connect the MCP client to that IDE. This extension targets the PyCharm 2026.2.2 and 2026.3.0.1 debugger tool interfaces. Check the connected tool catalog for the operations actually available.
 
 In Settings, search for **MCP Server**, enable it and copy the endpoint shown by this PyCharm instance into your MCP client. For a local HTTP endpoint, you can check the catalog with `mcporter list --http-url "$PYCHARM_MCP_URL" --allow-http --schema` after setting `PYCHARM_MCP_URL` to that URL. Look for `debugger_playback`.
 

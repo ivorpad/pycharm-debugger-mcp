@@ -69,7 +69,7 @@ Rendering uses Python 3 and Node.js. The first build fetches the pinned Handleba
 src/main/java/local/pycharmdebugger/DebuggerToolsProvider.java   debugger tools
 src/main/resources/META-INF/plugin.xml                           plugin descriptor
 build.gradle.kts  settings.gradle.kts  gradle/  gradlew          Gradle build
-dist/pycharm-debugger-mcp-0.1.13.zip                              installable plugin
+dist/pycharm-debugger-mcp-0.1.14.zip                              installable plugin
 ```
 
 Tool and parameter descriptions are in English. Code comments and error messages are still in Spanish.
@@ -89,7 +89,7 @@ The build writes the installable ZIP to `dist/`. To compile against a local PyCh
 
 ## Install
 
-Open **Settings → Plugins → ⚙ → Install Plugin from Disk…** and select [pycharm-debugger-mcp-0.1.13.zip](dist/pycharm-debugger-mcp-0.1.13.zip). Enable the bundled MCP Server and restart PyCharm if prompted.
+Open **Settings → Plugins → ⚙ → Install Plugin from Disk…** and select [pycharm-debugger-mcp-0.1.14.zip](dist/pycharm-debugger-mcp-0.1.14.zip). Enable the bundled MCP Server and restart PyCharm if prompted.
 
 Search Settings for **MCP Server**, enable the server and copy its endpoint into your MCP client. Confirm the catalog lists `debugger_playback`. The [capture guide](skills/pycharm-debugger/references/pycharm.md) covers checking the endpoint with mcporter and assigning the project interpreter.
 
@@ -241,6 +241,8 @@ The `htmlPath` returned by MCP points to a standalone, offline page in PyCharm�
 The `debugger_origin` tool is registered only when the Argument Origin plugin is enabled. Install Argument Origin 0.4.5 or later. Pass `mode=record` and the script’s `filePath` or saved `configurationName` to `debugger_setup`. Setup checks the local interpreter for GIL-enabled CPython 3.12–3.15 and uses pydevd for this launch. For ordinary Debug launches, open PyCharm Settings, search for **Python Debugger**, and select **pydevd**. DAP/debugpy and Python Debug Server attach sessions do not record provenance. In a paused frame, call `debugger_origin` with the local `name` and `action=watch_once`, then resume using `debugger_control`. The monitor disarms after the first change. Call `watch_status` after pausing to inspect `armed` and `last_hit`, or `unwatch` to cancel. Another breakpoint may pause first. One frame can monitor one local at a time, and its monitor ends when the frame exits.
 
 Use `action=trace` or `action=history` for recorded events. Results are paged using `offset` and `limit` (1–50, default 20), with `total` and `nextOffset` in the response. Set `detail=true` to retrieve full event information for a page. For history, `changesOnly=true` omits equal assignments and initial arguments. Each history row has an `eventId`, assignment location and recognized producer. Pass that ID to `action=trace` to expand that retained assignment’s producer chain. Events may expire. The recorder’s retention and redaction settings apply.
+
+For a sequence of debugger actions, an agent can write a [JavaScript debugger program](skills/pycharm-debugger/references/programs.md) that branches on local MCP results and saves each original response to disk.
 
 ## Example
 
